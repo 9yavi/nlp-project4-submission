@@ -8,7 +8,14 @@ from pathlib import Path
 ROUTES = ("direct", "pivot")
 
 
-def read_records(path):
+def read_records(path, route=None):
+    fields = ("id", "source", "reference")
+    if route is None:
+        fields += ("pivot_en", *ROUTES)
+    else:
+        fields += ("translation",)
+        if route == "pivot":
+            fields += ("pivot_en",)
     digest = hashlib.sha256()
     records = []
     seen_ids = set()
@@ -22,7 +29,7 @@ def read_records(path):
                 raise ValueError(f"{location}: invalid UTF-8 JSON") from exc
             if not isinstance(row, dict):
                 raise ValueError(f"{location}: expected a JSON object")
-            for field in ("id", "source", "reference", "pivot_en", *ROUTES):
+            for field in fields:
                 if not isinstance(row.get(field), str):
                     raise ValueError(f"{location}: {field} must be a string")
             for field in ("id", "source", "reference"):
@@ -38,7 +45,8 @@ def read_records(path):
 
 
 def check_holdout(path, records, settings):
-    manifest = json.loads(path.read_text(encoding="utf-8"))
+    raw = path.read_bytes()
+    manifest = json.loads(raw.decode("utf-8"))
     if not isinstance(manifest, dict) or manifest.get("split") != "devtest":
         raise ValueError(f"{path}: expected a frozen devtest manifest")
     if manifest.get("ids") != [row["id"] for row in records]:
@@ -49,10 +57,13 @@ def check_holdout(path, records, settings):
             raise ValueError(f"{path}: missing {field}")
         if settings.get(field) != expected:
             raise ValueError(f"run settings do not match frozen {field}")
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    digest = hashlib.sha256(raw).hexdigest()
+    if settings.get("frozen_manifest_sha256", digest) != digest:
+        raise ValueError("run settings do not match the frozen manifest hash")
+    return digest
 
 
-def score(records):
+def score(records, route=None):
     from sacrebleu.metrics import BLEU, CHRF
 
     references = [[row["reference"] for row in records]]
@@ -62,13 +73,14 @@ def score(records):
     }
 
     routes = {}
-    for route in ROUTES:
-        candidates = [row[route] for row in records]
-        routes[route] = {
+    fields = [(name, name) for name in ROUTES] if route is None else [(route, "translation")]
+    for name, field in fields:
+        candidates = [row[field] for row in records]
+        routes[name] = {
             name: round(metric.corpus_score(candidates, references).score, 6)
             for name, metric in metrics.items()
         }
-        routes[route]["empty_outputs"] = sum(not text.strip() for text in candidates)
+        routes[name]["empty_outputs"] = sum(not text.strip() for text in candidates)
     return routes, {name: str(metric.get_signature()) for name, metric in metrics.items()}
 
 
@@ -78,6 +90,7 @@ def main():
     parser.add_argument("--stage", choices=("fixture", "dev", "devtest"), required=True)
     parser.add_argument("--settings", type=Path, help="Run metadata JSON for real outputs")
     parser.add_argument("--manifest", type=Path, help="Frozen ID manifest for devtest")
+    parser.add_argument("--route", choices=ROUTES, help="Score an extra-system route JSONL")
     args = parser.parse_args()
     if args.stage == "devtest" and args.manifest is None:
         parser.error("--manifest is required for a devtest score")
@@ -87,7 +100,7 @@ def main():
         parser.error("--settings is required for a real run")
 
     try:
-        records, input_digest = read_records(args.translations)
+        records, input_digest = read_records(args.translations, args.route)
         settings = None
         if args.settings:
             settings = json.loads(args.settings.read_text(encoding="utf-8"))
@@ -97,8 +110,10 @@ def main():
                 raise ValueError("settings split does not match --stage")
             if settings.get("sentence_pairs") != len(records):
                 raise ValueError("settings sentence count does not match the output")
+            if args.route != settings.get("route"):
+                raise ValueError("settings route does not match --route")
         manifest_digest = check_holdout(args.manifest, records, settings) if args.manifest else None
-        routes, signatures = score(records)
+        routes, signatures = score(records, args.route)
     except ModuleNotFoundError as exc:
         if exc.name != "sacrebleu":
             raise
