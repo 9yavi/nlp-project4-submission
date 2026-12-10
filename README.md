@@ -1,5 +1,7 @@
 # NLP Project 4: Uzbek to Kazakh Translation
 
+See the [submission guide](SUBMISSION.md) for verification and deliverable status.
+
 Team Wolves compares direct translation with translation through English. Both routes use the same NLLB checkpoint, four beams, and identical Uzbek inputs.
 
 | Setting | Value |
