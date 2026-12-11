@@ -1,0 +1,510 @@
+{
+  "direction": "uzn_Latn → kaz_Cyrl",
+  "sacrebleu_version": "2.6.0",
+  "development": {
+    "nllb": {
+      "stage": "dev",
+      "sentence_pairs": 10,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "1e7f8cb4d757db6f6432f9f49479c6a7e2e13af0661515b9b6d00520b3fb9a4a",
+      "frozen_manifest_sha256": null,
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-10T13:33:56.094573+00:00",
+        "model": "facebook/nllb-200-distilled-600M",
+        "model_revision": "main",
+        "model_commit": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "main",
+        "dataset_fingerprints": {
+          "uzn_Latn": "a9dc351719ec4512",
+          "kaz_Cyrl": "14de951cebf80853"
+        },
+        "split": "dev",
+        "sentence_pairs": 10,
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "device": "cpu"
+      },
+      "routes": {
+        "direct": {
+          "bleu": 16.445608,
+          "chrf": 53.587337,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 8,
+            "latin": 0,
+            "mixed": 2,
+            "neither": 0
+          }
+        },
+        "pivot": {
+          "bleu": 13.096433,
+          "chrf": 43.361399,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 7,
+            "latin": 0,
+            "mixed": 3,
+            "neither": 0
+          }
+        }
+      },
+      "empty_english_intermediates": 0
+    },
+    "m2m100-direct": {
+      "stage": "dev",
+      "sentence_pairs": 10,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "4daf30035555ca1a5dc18bec02d87546ac9737f8f38ec39a3eec74cf674e5a1a",
+      "frozen_manifest_sha256": null,
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-11T02:14:15.434310+00:00",
+        "system": "m2m100",
+        "models": {
+          "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+        },
+        "route": "direct",
+        "direction": "forward",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "main",
+        "split": "dev",
+        "sentence_pairs": 10,
+        "baseline_sha256": "1e7f8cb4d757db6f6432f9f49479c6a7e2e13af0661515b9b6d00520b3fb9a4a",
+        "frozen_manifest_sha256": null,
+        "device": "cpu",
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "model_load_seconds": 194.5272,
+        "generation_seconds": 39.4317,
+        "items_per_second": 0.2536
+      },
+      "routes": {
+        "direct": {
+          "bleu": 2.975223,
+          "chrf": 12.034676,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 8,
+            "latin": 0,
+            "mixed": 2,
+            "neither": 0
+          }
+        }
+      }
+    },
+    "m2m100-pivot": {
+      "stage": "dev",
+      "sentence_pairs": 10,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "031c0d37e2866f55fdd4b979150a9cd378e37ceec3cc50d95e46ec6b9868572d",
+      "frozen_manifest_sha256": null,
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-11T02:16:50.754898+00:00",
+        "system": "m2m100",
+        "models": {
+          "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+        },
+        "route": "pivot",
+        "direction": "forward",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "main",
+        "split": "dev",
+        "sentence_pairs": 10,
+        "baseline_sha256": "1e7f8cb4d757db6f6432f9f49479c6a7e2e13af0661515b9b6d00520b3fb9a4a",
+        "frozen_manifest_sha256": null,
+        "device": "cpu",
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "model_load_seconds": 6.8327,
+        "generation_seconds": 87.9757,
+        "items_per_second": 0.1137
+      },
+      "routes": {
+        "pivot": {
+          "bleu": 2.649788,
+          "chrf": 11.84662,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 8,
+            "latin": 0,
+            "mixed": 2,
+            "neither": 0
+          }
+        }
+      },
+      "empty_english_intermediates": 0
+    },
+    "opus-pivot": {
+      "stage": "dev",
+      "sentence_pairs": 10,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "f86534adbcbf2d6e5bd5c14854d2e4a5db982ce15e40501ba2bab972e3265fe9",
+      "frozen_manifest_sha256": null,
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-11T02:13:54.390242+00:00",
+        "system": "opus",
+        "models": {
+          "Helsinki-NLP/opus-mt-trk-en": "be5007c9e9ab775de82c5d7409ae7d2b330190cc",
+          "Helsinki-NLP/opus-mt-en-trk": "f9d8f6cd9d95d2f8ce34943c1f6cfe610d3bbf92"
+        },
+        "route": "pivot",
+        "direction": "forward",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "main",
+        "split": "dev",
+        "sentence_pairs": 10,
+        "baseline_sha256": "1e7f8cb4d757db6f6432f9f49479c6a7e2e13af0661515b9b6d00520b3fb9a4a",
+        "frozen_manifest_sha256": null,
+        "device": "cpu",
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "model_load_seconds": 200.5857,
+        "generation_seconds": 12.3295,
+        "items_per_second": 0.8111
+      },
+      "routes": {
+        "pivot": {
+          "bleu": 1.493982,
+          "chrf": 15.848691,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 8,
+            "latin": 0,
+            "mixed": 2,
+            "neither": 0
+          }
+        }
+      },
+      "empty_english_intermediates": 0
+    }
+  },
+  "held_out_full": {
+    "nllb": {
+      "stage": "devtest",
+      "sentence_pairs": 1012,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
+      "frozen_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-11T01:27:17.303195+00:00",
+        "model": "facebook/nllb-200-distilled-600M",
+        "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "model_commit": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "pivot_lang": "eng_Latn",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+        "frozen_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+        "frozen_manifest_commit": "93c653e",
+        "dataset_source_sha256": "ec2c00a4f10065e4062a942e0c9a328b3bd11920466de7a71a5e20fbae002e25",
+        "dataset_reference_sha256": "4fae98757a98d7dc2382e8e7a7a8b598ab46ff9027169fd2f9f110ac0f050dd1",
+        "split": "devtest",
+        "sentence_pairs": 1012,
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "do_sample": false,
+        "device": "cpu",
+        "precision": "float32",
+        "batch_size": 8,
+        "torch_version": "2.15.0",
+        "model_load_seconds": 3.1244,
+        "generation_seconds_this_session": 2323.1013,
+        "resumed_sentence_pairs": 0,
+        "output_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48"
+      },
+      "routes": {
+        "direct": {
+          "bleu": 13.870266,
+          "chrf": 48.331987,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 911,
+            "latin": 0,
+            "mixed": 101,
+            "neither": 0
+          }
+        },
+        "pivot": {
+          "bleu": 13.368953,
+          "chrf": 46.79387,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 920,
+            "latin": 0,
+            "mixed": 92,
+            "neither": 0
+          }
+        }
+      },
+      "empty_english_intermediates": 0
+    }
+  },
+  "held_out_matched_100": {
+    "nllb": {
+      "stage": "devtest",
+      "sentence_pairs": 100,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "5459a3e4de126d8d8e2ebcb09541773075882a0a991da1df8bb46bfd0dce5dd3",
+      "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-11T01:27:17.303195+00:00",
+        "model": "facebook/nllb-200-distilled-600M",
+        "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "model_commit": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "pivot_lang": "eng_Latn",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+        "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+        "frozen_manifest_commit": "93c653e",
+        "dataset_source_sha256": "ec2c00a4f10065e4062a942e0c9a328b3bd11920466de7a71a5e20fbae002e25",
+        "dataset_reference_sha256": "4fae98757a98d7dc2382e8e7a7a8b598ab46ff9027169fd2f9f110ac0f050dd1",
+        "split": "devtest",
+        "sentence_pairs": 100,
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "do_sample": false,
+        "device": "cpu",
+        "precision": "float32",
+        "batch_size": 8,
+        "torch_version": "2.15.0",
+        "resumed_sentence_pairs": 0,
+        "output_sha256": "5459a3e4de126d8d8e2ebcb09541773075882a0a991da1df8bb46bfd0dce5dd3",
+        "parent_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+        "parent_output_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
+        "latency_method": "Rescored existing outputs from the full forward run.",
+        "parent_model_load_seconds": 3.1244,
+        "parent_generation_seconds_this_session": 2323.1013
+      },
+      "routes": {
+        "direct": {
+          "bleu": 12.670447,
+          "chrf": 49.883635,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 82,
+            "latin": 0,
+            "mixed": 18,
+            "neither": 0
+          }
+        },
+        "pivot": {
+          "bleu": 12.606573,
+          "chrf": 49.072331,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 81,
+            "latin": 0,
+            "mixed": 19,
+            "neither": 0
+          }
+        }
+      },
+      "empty_english_intermediates": 0
+    },
+    "m2m100-direct": {
+      "stage": "devtest",
+      "sentence_pairs": 100,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "1d1221b714778c36442e2f2f25c07e214b617aa9d41eb7e441baf9e0c226585b",
+      "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-11T02:22:55.780528+00:00",
+        "system": "m2m100",
+        "models": {
+          "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+        },
+        "route": "direct",
+        "direction": "forward",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+        "split": "devtest",
+        "sentence_pairs": 100,
+        "baseline_sha256": "5459a3e4de126d8d8e2ebcb09541773075882a0a991da1df8bb46bfd0dce5dd3",
+        "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+        "device": "cpu",
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "model_load_seconds": 1.9491,
+        "generation_seconds": 338.2562,
+        "items_per_second": 0.2956
+      },
+      "routes": {
+        "direct": {
+          "bleu": 0.8799,
+          "chrf": 12.096636,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 81,
+            "latin": 0,
+            "mixed": 19,
+            "neither": 0
+          }
+        }
+      }
+    },
+    "m2m100-pivot": {
+      "stage": "devtest",
+      "sentence_pairs": 100,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "ea6211847d27185d04ed06415eda8713c32780325fc1f2f3d828077407dc07d8",
+      "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-11T02:32:54.901826+00:00",
+        "system": "m2m100",
+        "models": {
+          "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+        },
+        "route": "pivot",
+        "direction": "forward",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+        "split": "devtest",
+        "sentence_pairs": 100,
+        "baseline_sha256": "5459a3e4de126d8d8e2ebcb09541773075882a0a991da1df8bb46bfd0dce5dd3",
+        "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+        "device": "cpu",
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "model_load_seconds": 2.5185,
+        "generation_seconds": 595.9308,
+        "items_per_second": 0.1678
+      },
+      "routes": {
+        "pivot": {
+          "bleu": 0.916911,
+          "chrf": 12.697126,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 87,
+            "latin": 1,
+            "mixed": 12,
+            "neither": 0
+          }
+        }
+      },
+      "empty_english_intermediates": 0
+    },
+    "opus-pivot": {
+      "stage": "devtest",
+      "sentence_pairs": 100,
+      "scale": "0–100 (higher is better)",
+      "input_sha256": "392c2dab6dbfded0d4b975d5f8f8888173774b99c227e339862a954f27d14f2f",
+      "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "run_settings": {
+        "created_at": "2026-12-11T02:16:50.145434+00:00",
+        "system": "opus",
+        "models": {
+          "Helsinki-NLP/opus-mt-trk-en": "be5007c9e9ab775de82c5d7409ae7d2b330190cc",
+          "Helsinki-NLP/opus-mt-en-trk": "f9d8f6cd9d95d2f8ce34943c1f6cfe610d3bbf92"
+        },
+        "route": "pivot",
+        "direction": "forward",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+        "split": "devtest",
+        "sentence_pairs": 100,
+        "baseline_sha256": "5459a3e4de126d8d8e2ebcb09541773075882a0a991da1df8bb46bfd0dce5dd3",
+        "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+        "device": "cpu",
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "model_load_seconds": 10.4022,
+        "generation_seconds": 105.9321,
+        "items_per_second": 0.944
+      },
+      "routes": {
+        "pivot": {
+          "bleu": 0.196649,
+          "chrf": 15.052022,
+          "empty_outputs": 0,
+          "output_script_counts": {
+            "cyrillic": 86,
+            "latin": 0,
+            "mixed": 14,
+            "neither": 0
+          }
+        }
+      },
+      "empty_english_intermediates": 0
+    }
+  },
+  "baseline_structural_audit": {
+    "status": "passed_structural_audit",
+    "split": "devtest",
+    "frozen_count": 1012,
+    "scoring_count_for_each_route": 1012,
+    "blank_outputs_retained": {
+      "direct": 0,
+      "pivot": 0,
+      "pivot_en": 0
+    },
+    "blank_policy": "keep as empty predictions, never drop items",
+    "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+    "manifest_hash_bound_by_generator": true,
+    "predictions_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
+    "settings_sha256": "d04ee4cd84d6c06eac02efe13da2e6f6cc5d03358f5d9c382d6e79de08703440",
+    "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+    "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+    "metrics_computed": false
+  }
+}

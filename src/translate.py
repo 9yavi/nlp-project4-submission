@@ -1,7 +1,9 @@
 """Compare direct and English-pivot NLLB translations on aligned FLORES+ rows."""
 
 import argparse
+import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,6 +15,7 @@ MODEL = "facebook/nllb-200-distilled-600M"
 BEAMS = 4
 MAX_NEW_TOKENS = 128
 SEED = 42
+COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 
 
 def align_rows(source_rows, target_rows):
@@ -28,6 +31,36 @@ def align_rows(source_rows, target_rows):
         (str(row["id"]), row["text"], references[str(row["id"])])
         for row in source_rows
     ]
+
+
+def read_frozen_manifest(path):
+    raw = path.read_bytes()
+    manifest = json.loads(raw.decode("utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("The frozen manifest must be a JSON object.")
+    if manifest.get("dataset") != DATASET or manifest.get("split") != "devtest":
+        raise ValueError("The frozen manifest must describe FLORES+ devtest.")
+    revision = manifest.get("dataset_revision")
+    if not isinstance(revision, str) or COMMIT_SHA.fullmatch(revision) is None:
+        raise ValueError("The frozen manifest must pin the dataset to a commit SHA.")
+    ids = manifest.get("ids")
+    if not isinstance(ids, list) or not ids or any(
+        not isinstance(item, str) or not item.strip() for item in ids
+    ):
+        raise ValueError("The frozen manifest must contain a nonempty ordered ID list.")
+    if len(set(ids)) != len(ids):
+        raise ValueError("The frozen manifest contains duplicate IDs.")
+    return manifest, hashlib.sha256(raw).hexdigest()
+
+
+def select_frozen_rows(rows, ids):
+    by_id = {row[0]: row for row in rows}
+    if len(by_id) != len(rows):
+        raise ValueError("The aligned data contains duplicate IDs.")
+    missing = [row_id for row_id in ids if row_id not in by_id]
+    if missing:
+        raise ValueError(f"{len(missing)} frozen IDs are missing from the aligned data.")
+    return [by_id[row_id] for row_id in ids]
 
 
 def compare(rows, translate):
@@ -48,13 +81,36 @@ def compare(rows, translate):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("dev", "devtest"), default="dev")
-    parser.add_argument("--limit", type=int, default=10, help="Use 0 for the full split.")
+    parser.add_argument(
+        "--limit", type=int, help="For dev only; default 10, or 0 for the full dev split."
+    )
     parser.add_argument("--device", choices=("cpu", "mps", "cuda"), default="cpu")
     parser.add_argument("--model-revision", default="main")
-    parser.add_argument("--dataset-revision", default="main")
+    parser.add_argument("--dataset-revision")
+    parser.add_argument("--manifest", type=Path, help="Frozen M2 manifest for devtest.")
     args = parser.parse_args()
-    if args.limit < 0:
+    if args.limit is not None and args.limit < 0:
         parser.error("--limit must be zero or positive")
+
+    manifest = None
+    manifest_digest = None
+    dataset_revision = args.dataset_revision or "main"
+    if args.split == "devtest":
+        if args.manifest is None:
+            parser.error("--manifest is required for devtest")
+        if args.limit not in (None, 0):
+            parser.error("--limit must not truncate the frozen devtest IDs")
+        if COMMIT_SHA.fullmatch(args.model_revision) is None:
+            parser.error("--model-revision must be a pinned checkpoint commit SHA for devtest")
+        try:
+            manifest, manifest_digest = read_frozen_manifest(args.manifest)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        dataset_revision = manifest["dataset_revision"]
+        if args.dataset_revision and args.dataset_revision != dataset_revision:
+            parser.error("--dataset-revision conflicts with the frozen manifest")
+    elif args.manifest:
+        parser.error("--manifest only applies to devtest")
 
     import torch
     from datasets import load_dataset
@@ -66,14 +122,18 @@ def main():
         parser.error("Apple Metal acceleration is unavailable on this machine")
 
     source_rows = load_dataset(
-        DATASET, SOURCE, split=args.split, revision=args.dataset_revision
+        DATASET, SOURCE, split=args.split, revision=dataset_revision
     )
     target_rows = load_dataset(
-        DATASET, TARGET, split=args.split, revision=args.dataset_revision
+        DATASET, TARGET, split=args.split, revision=dataset_revision
     )
     rows = align_rows(source_rows, target_rows)
-    if args.limit:
-        rows = rows[: args.limit]
+    if manifest is not None:
+        rows = select_frozen_rows(rows, manifest["ids"])
+    else:
+        limit = 10 if args.limit is None else args.limit
+        if limit:
+            rows = rows[:limit]
 
     set_seed(SEED)
     model = AutoModelForSeq2SeqLM.from_pretrained(
@@ -117,8 +177,12 @@ def main():
                 "model": MODEL,
                 "model_revision": args.model_revision,
                 "model_commit": getattr(model.config, "_commit_hash", None),
+                "source_lang": SOURCE,
+                "target_lang": TARGET,
+                "pivot_lang": PIVOT,
                 "dataset": DATASET,
-                "dataset_revision": args.dataset_revision,
+                "dataset_revision": dataset_revision,
+                "frozen_manifest_sha256": manifest_digest,
                 "dataset_fingerprints": {
                     SOURCE: source_rows._fingerprint,
                     TARGET: target_rows._fingerprint,
