@@ -439,7 +439,7 @@
     }
   },
   "adapter": {
-    "genuine_training_and_comparison": "pending documented rights for the candidate training corpus",
+    "genuine_training_and_comparison": "completed on the 39 traceable Apertium story pairs",
     "synthetic_smoke_only": {
       "evidence_status": "synthetic",
       "fixture": "tests/fixtures/translations.jsonl",
@@ -452,6 +452,177 @@
       "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
       "torch_version": "2.9.1+cu128",
       "trainable_parameters": 1179648
+    },
+    "full_candidate_rights": "corpus-wide training rights remain unconfirmed",
+    "genuine_apertium_pilot": {
+      "selection": {
+        "candidate_revision": "d13f750950ca7a5cf0f2931a6e315b0ea3fc30e3",
+        "apertium_revision": "655fe68028d8560ec28f5ec37e6b5a660e704bc1",
+        "candidate_pairs": 121138,
+        "source_rows_considered": 47,
+        "normalized_bilingual_matches": 39,
+        "matched_apertium_row_numbers": [
+          204,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          240,
+          241,
+          243,
+          244,
+          246,
+          248,
+          250
+        ],
+        "git_blob_sha1": {
+          "Languages.uz-kz.uz": "ae781752a5de166e8283abec2a0181f16e01d75c",
+          "Languages.uz-kz.kz": "840a6dbe69c6cac0748720bbac3de0d62df09e10",
+          "uzb-big.txt": "9f2b33d8be01d0e93a81fc6188498a9b5ddd52ef",
+          "kaz-big.txt": "f01200b8167a549d772f21a1a1820585887a5b57",
+          "COPYING": "10926e87f113fb026c366866d6fa466061562870"
+        }
+      },
+      "training": {
+        "evidence_status": "genuine",
+        "created_at": "2026-12-11T00:52:50.476663+00:00",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+        "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "corpus": "Sanatbek/uzbek-kazakh-parallel-corpora",
+        "corpus_revision": "d13f750950ca7a5cf0f2931a6e315b0ea3fc30e3",
+        "license_evidence": "Apertium GPL-3.0 COPYING at https://github.com/elmurod1202/apertium-kaz-uzb/blob/655fe68028d8560ec28f5ec37e6b5a660e704bc1/COPYING; only independently traceable Azamat and Oygul bilingual story pairs matched to the pinned candidate corpus, used locally.",
+        "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+        "manifest_commit": "93c653e4c1f3a137f113f87af908a82119dd4bc6",
+        "corpus_file_sha256": {
+          "uzn_Latn": "23499fac1b1ecc8ba00b78e49359b31e9a121c389b04e4685e5c355c8c6f3ea3",
+          "kaz_Cyrl": "dfcb8b0b3d3a22258bcf403cc8482abfc237ab1dbe2506fe0a76bf422d486f0e"
+        },
+        "filter": "Normalized exact and RapidFuzz ratio on either language against dev and devtest",
+        "near_threshold": 90,
+        "filter_counts": {
+          "input": 39,
+          "empty": 0,
+          "exact_overlap": 0,
+          "duplicates": 0,
+          "near_overlap": 0,
+          "eligible": 39
+        },
+        "train_count": 39,
+        "seed": 42,
+        "max_length": 128,
+        "requested_steps": 20,
+        "batch_size": 1,
+        "gradient_accumulation_steps": 4,
+        "learning_rate": 0.0002,
+        "precision": "fp16",
+        "lora": {
+          "rank": 8,
+          "alpha": 16,
+          "dropout": 0.05,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        "train_loss": 1.9361082911491394,
+        "steps_completed": 20,
+        "runtime_seconds": 25.6835,
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "torch_version": "2.9.1+cu128",
+        "trainable_parameters": 1179648
+      },
+      "forward_devtest_comparison": {
+        "matched_settings": {
+          "dataset": "openlanguagedata/flores_plus",
+          "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+          "model": "facebook/nllb-200-distilled-600M",
+          "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+          "source_lang": "uzn_Latn",
+          "target_lang": "kaz_Cyrl",
+          "direction": "forward",
+          "split": "devtest",
+          "route": "direct",
+          "sentence_pairs": 1012,
+          "frozen_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+          "frozen_manifest_commit": "93c653e4c1f3a137f113f87af908a82119dd4bc6",
+          "seed": 42,
+          "num_beams": 4,
+          "max_new_tokens": 128,
+          "do_sample": false,
+          "device": "cuda",
+          "batch_size": 8,
+          "precision": "float32"
+        },
+        "metric_signatures": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+        },
+        "scale": "0–100 (higher is better)",
+        "routes": {
+          "baseline": {
+            "bleu": 13.870266,
+            "chrf": 48.331987,
+            "empty_outputs": 0
+          },
+          "lora": {
+            "bleu": 13.897381,
+            "chrf": 48.536184,
+            "empty_outputs": 0
+          }
+        },
+        "delta_lora_minus_baseline": {
+          "bleu": 0.027115,
+          "chrf": 0.204197
+        },
+        "output_sha256": {
+          "baseline": "6757787fa7347769395d7854098b3348d2bf4e86bd7e5cc67377fb787d503438",
+          "lora": "9696d11300fb4589683c309071a62b2ce393c7a768fca2c8eccb9950fb8063c7"
+        },
+        "run_timing": {
+          "baseline": {
+            "created_at": "2026-12-11T00:52:38.990553+00:00",
+            "model_load_seconds": 21.675,
+            "generation_seconds": 258.9795,
+            "latency_method": "perf_counter around model loading and batched generation, including tokenization and decode"
+          },
+          "lora": {
+            "created_at": "2026-12-11T00:58:56.948028+00:00",
+            "model_load_seconds": 22.4392,
+            "generation_seconds": 293.0713,
+            "latency_method": "perf_counter around model loading and batched generation, including tokenization and decode"
+          }
+        },
+        "sacrebleu_version": "2.6.0"
+      }
     }
   }
 }

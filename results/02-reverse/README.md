@@ -64,13 +64,29 @@ The submission starter check passed. The Task 02 checkout passed 13 unit tests. 
 
 The tagged LoRA implementation is for the forward Uzbek→Kazakh direct comparison in the expanded matrix. It requires a pinned candidate corpus and documented training rights. It rejects length mismatches in the parallel files, filters normalized exact duplicates and corpus-to-benchmark exact or near matches in either language against both `dev` and `devtest`, using RapidFuzz ratio ≥90 for near matches. The training tokenizer verifies both language tags. The pilot records seed, sample and filter counts, hyperparameters, model and corpus revisions, input hashes and the frozen manifest version. Weights stay in ignored `checkpoints/`.
 
-The [candidate dataset card](https://huggingface.co/datasets/Sanatbek/uzbek-kazakh-parallel-corpora) has no corpus-wide license metadata. The [associated article](https://doi.org/10.1016/j.dib.2024.110194) discusses model training and is CC BY 4.0 as an article. The corpus aggregates materials from several sources, including books and news. Training rights for the candidate corpus therefore remain unconfirmed. No genuine adapter training loss or benchmark comparison is claimed until that condition is resolved.
+The pilot uses 39 human-translated Apertium story pairs that can be traced independently within the original candidate corpus. The dataset article identifies Apertium as one of its Stage 1 sources. The translation team's progress report identifies the story and adaptation, and its pinned repository ships a GPL-3.0 `COPYING` file. The full candidate corpus still has no stated corpus-wide license. This pilot keeps source text and adapter weights local. [Dataset article](https://pmc.ncbi.nlm.nih.gov/articles/PMC10904177/) · [Translation team's progress report](https://www.wiki.apertium.org/wiki/User:Kamush/GSoC2021ProgresReport) · [Apertium license](https://github.com/elmurod1202/apertium-kaz-uzb/blob/655fe68028d8560ec28f5ec37e6b5a660e704bc1/COPYING) · [Candidate dataset](https://huggingface.co/datasets/Sanatbek/uzbek-kazakh-parallel-corpora)
+
+Fetch `parallel_data/Languages.uz-kz.uz` and `parallel_data/Languages.uz-kz.kz` from candidate revision `d13f750950ca7a5cf0f2931a6e315b0ea3fc30e3`. Fetch `texts/uzb-big.txt`, `texts/kaz-big.txt` and `COPYING` from Apertium revision `655fe68028d8560ec28f5ec37e6b5a660e704bc1`. Store the files by basename in `LORA_INPUTS` outside Git. The selector verifies the five Git blob hashes. It considers numbered Apertium story rows 204–250 and keeps only normalized bilingual pairs found in the aligned candidate release. Training uses the original text of those verified Apertium pairs. The overlap filter found zero exact or near matches with either FLORES+ split in either language, and retained all 39 pairs. Training completed 20 optimizer steps on the RTX 4060 Laptop GPU with a mean training loss of 1.936108.
 
 ```sh
 python3 -m src.reverse.adapter --smoke-fixture --model-dir "$NLLB_LOCAL" --steps 1 --train-count 2 --output checkpoints/task02-synthetic-smoke-verified
-python3 -m src.reverse.adapter --data-dir "$FLORES_EXPORTS" --dataset-revision "$REV" --corpus-revision "$CORPUS_SHA" --license-evidence "$RIGHTS_CITATION" --uzbek "$TRAIN_UZ" --kazakh "$TRAIN_KK" --steps 20 --train-count 512 --output checkpoints/task02-lora
-python3 -m src.reverse.run --data-dir "$FLORES_EXPORTS" --dataset-revision "$REV" --direction forward --direct-only --split devtest --limit 0 --batch-size 8 --device cuda --output runs/reverse/adapter-forward-base.jsonl
-python3 -m src.reverse.run --data-dir "$FLORES_EXPORTS" --dataset-revision "$REV" --direction forward --direct-only --split devtest --limit 0 --batch-size 8 --device cuda --adapter checkpoints/task02-lora --output runs/reverse/adapter-forward-lora.jsonl
+python3 -m src.dataset.apertium_subset --inputs "$LORA_INPUTS" --output "$LORA_INPUTS/selected"
+CORPUS_SHA=d13f750950ca7a5cf0f2931a6e315b0ea3fc30e3
+RIGHTS_CITATION=https://github.com/elmurod1202/apertium-kaz-uzb/blob/655fe68028d8560ec28f5ec37e6b5a660e704bc1/COPYING
+python3 -m src.reverse.adapter --data-dir "$FLORES_EXPORTS" --dataset-revision "$REV" --corpus-revision "$CORPUS_SHA" --license-evidence "$RIGHTS_CITATION" --uzbek "$LORA_INPUTS/selected/train.uz.txt" --kazakh "$LORA_INPUTS/selected/train.kk.txt" --model-dir "$NLLB_LOCAL" --steps 20 --train-count 39 --output checkpoints/task02-lora-apertium
+python3 -m src.reverse.run --data-dir "$FLORES_EXPORTS" --dataset-revision "$REV" --direction forward --direct-only --split devtest --limit 0 --batch-size 8 --device cuda --model-dir "$NLLB_LOCAL" --output runs/reverse/adapter-forward-base.jsonl
+python3 -m src.reverse.run --data-dir "$FLORES_EXPORTS" --dataset-revision "$REV" --direction forward --direct-only --split devtest --limit 0 --batch-size 8 --device cuda --model-dir "$NLLB_LOCAL" --adapter checkpoints/task02-lora-apertium --output runs/reverse/adapter-forward-apertium.jsonl
+python3 -m src.reverse.compare_adapter runs/reverse/adapter-forward-base.jsonl runs/reverse/adapter-forward-apertium.jsonl
 ```
 
-The synthetic CUDA smoke used two checked-in fixture records and completed one optimizer step on 1,179,648 trainable LoRA parameters. It recorded a training loss of 1.455338 and no benchmark score. The initial smoke exposed a gradient checkpointing error with frozen embeddings. The successful retry used non-reentrant gradient checkpointing. The benchmark runner rejects fixture-trained adapters and requires a real adapter to name the same model, dataset and frozen manifest. The two forward-direct commands are the matched baseline/adapter evaluation for a genuinely trained adapter.
+The earlier synthetic CUDA smoke used two checked-in fixture records and completed one optimizer step on 1,179,648 trainable LoRA parameters. It recorded a training loss of 1.455338 and no benchmark score. The initial smoke exposed a gradient checkpointing error with frozen embeddings. The successful retry used non-reentrant gradient checkpointing. The benchmark runner rejects fixture-trained adapters and requires a real adapter to name the same model, dataset and frozen manifest.
+
+### Pilot results on forward FLORES+ devtest
+
+| Direct Uzbek → Kazakh system | Items | BLEU | chrF | Empty outputs |
+| --- | ---: | ---: | ---: | ---: |
+| NLLB baseline | 1,012 | 13.870266 | 48.331987 | 0 |
+| NLLB with Apertium LoRA | 1,012 | 13.897381 | 48.536184 | 0 |
+| LoRA minus baseline | | +0.027115 | +0.204197 | |
+
+The comparison independently re-scores both saved outputs and verifies identical ordered IDs, sources, references, checkpoint, precision and decoding settings. The measured gains are small. The pilot covers 39 training pairs from one story and one training seed. Tests after the adapter follow-up passed in the Task 02 checkout (15) and in the M1/M2 integration export (26).
