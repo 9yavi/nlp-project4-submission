@@ -1,0 +1,457 @@
+{
+  "language_direction": "kaz_Cyrl → uzn_Latn",
+  "english_pivot": "eng_Latn",
+  "metric_scale": "0–100 (higher is better)",
+  "genuine_development_preliminary": {
+    "baseline": {
+      "created_at": "2026-12-10T17:58:10.654736+00:00",
+      "dataset": "openlanguagedata/flores_plus",
+      "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+      "dataset_fingerprints": {
+        "uzn_Latn": "c1b8892fadf4b56a885e3d630d689391a08fcfb34c2952598d5473f01ce2a099",
+        "kaz_Cyrl": "8f020e5228d2e75f77c74cb88fab3f2834d3a21b54f0c811fccf77579f6c5bb4"
+      },
+      "model": "facebook/nllb-200-distilled-600M",
+      "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+      "adapter": false,
+      "source_lang": "kaz_Cyrl",
+      "target_lang": "uzn_Latn",
+      "pivot_lang": "eng_Latn",
+      "direction": "reverse",
+      "split": "dev",
+      "sentence_pairs": 10,
+      "frozen_manifest_sha256": null,
+      "frozen_manifest_commit": null,
+      "output_sha256": "8d042287002b31b52bc6895b34cbca3e2016da1ddb8d7a500bf694c461200976",
+      "seed": 42,
+      "num_beams": 4,
+      "max_new_tokens": 128,
+      "do_sample": false,
+      "device": "cuda",
+      "torch_version": "2.9.1+cu128",
+      "batch_size": 8,
+      "precision": "float32",
+      "latency_method": "perf_counter around model loading and batched generation, including tokenization and decode",
+      "model_load_seconds": 21.6695,
+      "generation_seconds": 8.2146,
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 14.932965,
+          "chrf": 47.897529,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 18.6897,
+          "chrf": 47.674565,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "empty_pivot_intermediates": 0,
+      "sacrebleu_version": "2.6.0"
+    },
+    "expanded": {
+      "stage": "dev",
+      "sentence_pairs": 10,
+      "m1_runner_revision": "2b342b33a3d869965724dca1108bee61f553875d",
+      "secondary_systems": {
+        "m2m100-direct": {
+          "stage": "dev",
+          "sentence_pairs": 10,
+          "scale": "0–100 (higher is better)",
+          "input_sha256": "50b608a2c84ff7f19cf2865195d17bb8f7e229473483bda646479dfdd364fcc4",
+          "frozen_manifest_sha256": null,
+          "metric_signatures": {
+            "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+            "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+          },
+          "run_settings": {
+            "created_at": "2026-12-10T18:02:08.854669+00:00",
+            "system": "m2m100",
+            "models": {
+              "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+            },
+            "route": "direct",
+            "direction": "reverse",
+            "source_lang": "kaz_Cyrl",
+            "target_lang": "uzn_Latn",
+            "dataset": "openlanguagedata/flores_plus",
+            "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+            "split": "dev",
+            "sentence_pairs": 10,
+            "baseline_sha256": "8d042287002b31b52bc6895b34cbca3e2016da1ddb8d7a500bf694c461200976",
+            "frozen_manifest_sha256": null,
+            "device": "cpu",
+            "seed": 42,
+            "num_beams": 4,
+            "max_new_tokens": 128,
+            "model_load_seconds": 15.7285,
+            "generation_seconds": 108.9936,
+            "items_per_second": 0.0917
+          },
+          "routes": {
+            "direct": {
+              "bleu": 4.639984,
+              "chrf": 10.174598,
+              "empty_outputs": 0
+            }
+          },
+          "sacrebleu_version": "2.6.0"
+        },
+        "m2m100-pivot": {
+          "stage": "dev",
+          "sentence_pairs": 10,
+          "scale": "0–100 (higher is better)",
+          "input_sha256": "74317ea5a145c98fd22bb0ac8b0d78c8cc211e4a7380d3f688ada21b48f1d472",
+          "frozen_manifest_sha256": null,
+          "metric_signatures": {
+            "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+            "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+          },
+          "run_settings": {
+            "created_at": "2026-12-10T18:04:54.109903+00:00",
+            "system": "m2m100",
+            "models": {
+              "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+            },
+            "route": "pivot",
+            "direction": "reverse",
+            "source_lang": "kaz_Cyrl",
+            "target_lang": "uzn_Latn",
+            "dataset": "openlanguagedata/flores_plus",
+            "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+            "split": "dev",
+            "sentence_pairs": 10,
+            "baseline_sha256": "8d042287002b31b52bc6895b34cbca3e2016da1ddb8d7a500bf694c461200976",
+            "frozen_manifest_sha256": null,
+            "device": "cpu",
+            "seed": 42,
+            "num_beams": 4,
+            "max_new_tokens": 128,
+            "model_load_seconds": 11.8826,
+            "generation_seconds": 151.5964,
+            "items_per_second": 0.066
+          },
+          "routes": {
+            "pivot": {
+              "bleu": 4.229189,
+              "chrf": 9.447073,
+              "empty_outputs": 0
+            }
+          },
+          "sacrebleu_version": "2.6.0",
+          "empty_pivot_intermediates": 0
+        },
+        "opus-pivot": {
+          "stage": "dev",
+          "sentence_pairs": 10,
+          "scale": "0–100 (higher is better)",
+          "input_sha256": "9cc29a2ef7b920b4b4eabc015c813b7441e23366afe1538815b3b665eb48929e",
+          "frozen_manifest_sha256": null,
+          "metric_signatures": {
+            "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+            "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+          },
+          "run_settings": {
+            "created_at": "2026-12-10T18:05:33.260660+00:00",
+            "system": "opus",
+            "models": {
+              "Helsinki-NLP/opus-mt-trk-en": "be5007c9e9ab775de82c5d7409ae7d2b330190cc",
+              "Helsinki-NLP/opus-mt-en-trk": "f9d8f6cd9d95d2f8ce34943c1f6cfe610d3bbf92"
+            },
+            "route": "pivot",
+            "direction": "reverse",
+            "source_lang": "kaz_Cyrl",
+            "target_lang": "uzn_Latn",
+            "dataset": "openlanguagedata/flores_plus",
+            "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+            "split": "dev",
+            "sentence_pairs": 10,
+            "baseline_sha256": "8d042287002b31b52bc6895b34cbca3e2016da1ddb8d7a500bf694c461200976",
+            "frozen_manifest_sha256": null,
+            "device": "cpu",
+            "seed": 42,
+            "num_beams": 4,
+            "max_new_tokens": 128,
+            "model_load_seconds": 12.8935,
+            "generation_seconds": 24.5159,
+            "items_per_second": 0.4079
+          },
+          "routes": {
+            "pivot": {
+              "bleu": 1.233243,
+              "chrf": 18.917241,
+              "empty_outputs": 0
+            }
+          },
+          "sacrebleu_version": "2.6.0",
+          "empty_pivot_intermediates": 0
+        }
+      }
+    }
+  },
+  "genuine_held_out": {
+    "baseline": {
+      "created_at": "2026-12-10T18:07:47.260483+00:00",
+      "dataset": "openlanguagedata/flores_plus",
+      "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+      "dataset_fingerprints": {
+        "uzn_Latn": "ec2c00a4f10065e4062a942e0c9a328b3bd11920466de7a71a5e20fbae002e25",
+        "kaz_Cyrl": "4fae98757a98d7dc2382e8e7a7a8b598ab46ff9027169fd2f9f110ac0f050dd1"
+      },
+      "model": "facebook/nllb-200-distilled-600M",
+      "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+      "adapter": false,
+      "source_lang": "kaz_Cyrl",
+      "target_lang": "uzn_Latn",
+      "pivot_lang": "eng_Latn",
+      "direction": "reverse",
+      "split": "devtest",
+      "sentence_pairs": 1012,
+      "frozen_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+      "frozen_manifest_commit": "93c653e4c1f3a137f113f87af908a82119dd4bc6",
+      "output_sha256": "af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a",
+      "seed": 42,
+      "num_beams": 4,
+      "max_new_tokens": 128,
+      "do_sample": false,
+      "device": "cuda",
+      "torch_version": "2.9.1+cu128",
+      "batch_size": 8,
+      "precision": "float32",
+      "latency_method": "perf_counter around model loading and batched generation, including tokenization and decode",
+      "model_load_seconds": 18.8392,
+      "generation_seconds": 555.5059,
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 11.61488,
+          "chrf": 48.444286,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 10.861737,
+          "chrf": 47.155506,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "empty_pivot_intermediates": 0,
+      "sacrebleu_version": "2.6.0"
+    },
+    "matched_expanded": {
+      "stage": "devtest",
+      "sentence_pairs": 100,
+      "m1_runner_revision": "2b342b33a3d869965724dca1108bee61f553875d",
+      "nllb": {
+        "created_at": "2026-12-10T18:07:47.260483+00:00",
+        "dataset": "openlanguagedata/flores_plus",
+        "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+        "dataset_fingerprints": {
+          "uzn_Latn": "ec2c00a4f10065e4062a942e0c9a328b3bd11920466de7a71a5e20fbae002e25",
+          "kaz_Cyrl": "4fae98757a98d7dc2382e8e7a7a8b598ab46ff9027169fd2f9f110ac0f050dd1"
+        },
+        "model": "facebook/nllb-200-distilled-600M",
+        "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "adapter": false,
+        "source_lang": "kaz_Cyrl",
+        "target_lang": "uzn_Latn",
+        "pivot_lang": "eng_Latn",
+        "direction": "reverse",
+        "split": "devtest",
+        "sentence_pairs": 100,
+        "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+        "frozen_manifest_commit": "93c653e4c1f3a137f113f87af908a82119dd4bc6",
+        "output_sha256": "c2f950e7aab8bae7b51ba15d51999b8bedfbb47c1af01bcdeb4d8611fbfb3eec",
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "do_sample": false,
+        "device": "cuda",
+        "torch_version": "2.9.1+cu128",
+        "batch_size": 8,
+        "precision": "float32",
+        "latency_method": "Subset rescored from the full run; no subset generation time was measured.",
+        "scale": "0–100 (higher is better)",
+        "routes": {
+          "direct": {
+            "bleu": 11.063399,
+            "chrf": 49.556354,
+            "empty_outputs": 0
+          },
+          "pivot": {
+            "bleu": 9.441855,
+            "chrf": 48.007851,
+            "empty_outputs": 0
+          }
+        },
+        "metric_signatures": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+        },
+        "empty_pivot_intermediates": 0,
+        "parent_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+        "parent_generation_seconds": 555.5059,
+        "parent_model_load_seconds": 18.8392,
+        "sacrebleu_version": "2.6.0"
+      },
+      "secondary_systems": {
+        "m2m100-direct": {
+          "stage": "devtest",
+          "sentence_pairs": 100,
+          "scale": "0–100 (higher is better)",
+          "input_sha256": "ecfe702f44b28980e708279a234532c29d624fbd415867bb54d99a83b99278e8",
+          "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+          "metric_signatures": {
+            "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+            "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+          },
+          "run_settings": {
+            "created_at": "2026-12-10T18:10:18.103112+00:00",
+            "system": "m2m100",
+            "models": {
+              "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+            },
+            "route": "direct",
+            "direction": "reverse",
+            "source_lang": "kaz_Cyrl",
+            "target_lang": "uzn_Latn",
+            "dataset": "openlanguagedata/flores_plus",
+            "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+            "split": "devtest",
+            "sentence_pairs": 100,
+            "baseline_sha256": "c2f950e7aab8bae7b51ba15d51999b8bedfbb47c1af01bcdeb4d8611fbfb3eec",
+            "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+            "device": "cuda",
+            "seed": 42,
+            "num_beams": 4,
+            "max_new_tokens": 128,
+            "model_load_seconds": 12.116,
+            "generation_seconds": 134.7089,
+            "items_per_second": 0.7423
+          },
+          "routes": {
+            "direct": {
+              "bleu": 0.468266,
+              "chrf": 9.92786,
+              "empty_outputs": 0
+            }
+          },
+          "sacrebleu_version": "2.6.0"
+        },
+        "m2m100-pivot": {
+          "stage": "devtest",
+          "sentence_pairs": 100,
+          "scale": "0–100 (higher is better)",
+          "input_sha256": "6bcaf7316c585ba1f29ac92f35147e5d4d556404a1fb95271834eeaadc7430b7",
+          "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+          "metric_signatures": {
+            "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+            "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+          },
+          "run_settings": {
+            "created_at": "2026-12-10T18:17:56.367527+00:00",
+            "system": "m2m100",
+            "models": {
+              "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+            },
+            "route": "pivot",
+            "direction": "reverse",
+            "source_lang": "kaz_Cyrl",
+            "target_lang": "uzn_Latn",
+            "dataset": "openlanguagedata/flores_plus",
+            "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+            "split": "devtest",
+            "sentence_pairs": 100,
+            "baseline_sha256": "c2f950e7aab8bae7b51ba15d51999b8bedfbb47c1af01bcdeb4d8611fbfb3eec",
+            "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+            "device": "cuda",
+            "seed": 42,
+            "num_beams": 4,
+            "max_new_tokens": 128,
+            "model_load_seconds": 12.8979,
+            "generation_seconds": 443.9988,
+            "items_per_second": 0.2252
+          },
+          "routes": {
+            "pivot": {
+              "bleu": 0.529161,
+              "chrf": 12.534146,
+              "empty_outputs": 0
+            }
+          },
+          "sacrebleu_version": "2.6.0",
+          "empty_pivot_intermediates": 0
+        },
+        "opus-pivot": {
+          "stage": "devtest",
+          "sentence_pairs": 100,
+          "scale": "0–100 (higher is better)",
+          "input_sha256": "4e353b2f9a3a88bc1227f9d44adb2fe0e5bc3b36c43ad4d5391f90c58882d03f",
+          "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+          "metric_signatures": {
+            "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+            "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+          },
+          "run_settings": {
+            "created_at": "2026-12-10T18:22:15.691664+00:00",
+            "system": "opus",
+            "models": {
+              "Helsinki-NLP/opus-mt-trk-en": "be5007c9e9ab775de82c5d7409ae7d2b330190cc",
+              "Helsinki-NLP/opus-mt-en-trk": "f9d8f6cd9d95d2f8ce34943c1f6cfe610d3bbf92"
+            },
+            "route": "pivot",
+            "direction": "reverse",
+            "source_lang": "kaz_Cyrl",
+            "target_lang": "uzn_Latn",
+            "dataset": "openlanguagedata/flores_plus",
+            "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+            "split": "devtest",
+            "sentence_pairs": 100,
+            "baseline_sha256": "c2f950e7aab8bae7b51ba15d51999b8bedfbb47c1af01bcdeb4d8611fbfb3eec",
+            "frozen_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+            "device": "cuda",
+            "seed": 42,
+            "num_beams": 4,
+            "max_new_tokens": 128,
+            "model_load_seconds": 22.99,
+            "generation_seconds": 234.0318,
+            "items_per_second": 0.4273
+          },
+          "routes": {
+            "pivot": {
+              "bleu": 0.249982,
+              "chrf": 19.806185,
+              "empty_outputs": 0
+            }
+          },
+          "sacrebleu_version": "2.6.0",
+          "empty_pivot_intermediates": 0
+        }
+      }
+    }
+  },
+  "adapter": {
+    "genuine_training_and_comparison": "pending documented rights for the candidate training corpus",
+    "synthetic_smoke_only": {
+      "evidence_status": "synthetic",
+      "fixture": "tests/fixtures/translations.jsonl",
+      "train_count": 2,
+      "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+      "requested_steps": 1,
+      "train_loss": 1.4553380012512207,
+      "steps_completed": 1,
+      "runtime_seconds": 5.7521,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch_version": "2.9.1+cu128",
+      "trainable_parameters": 1179648
+    }
+  }
+}

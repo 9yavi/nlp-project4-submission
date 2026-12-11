@@ -105,6 +105,8 @@ def create_manifest(directory, revision):
 
 def verify_manifest(path, ordered_rows, audit, dataset_revision):
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("expected a manifest JSON object")
     if (manifest.get("dataset"), manifest.get("dataset_revision"), manifest.get("split"),
         manifest.get("source_lang"), manifest.get("target_lang")) != (
         DATASET, dataset_revision, "devtest", UZBEK, KAZAKH
