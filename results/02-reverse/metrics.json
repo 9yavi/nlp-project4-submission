@@ -439,7 +439,7 @@
     }
   },
   "adapter": {
-    "genuine_training_and_comparison": "completed on the 39 traceable Apertium story pairs",
+    "genuine_training_and_comparison": "39-pair pilot and 112-pair follow-up completed",
     "synthetic_smoke_only": {
       "evidence_status": "synthetic",
       "fixture": "tests/fixtures/translations.jsonl",
@@ -621,8 +621,517 @@
             "latency_method": "perf_counter around model loading and batched generation, including tokenization and decode"
           }
         },
+        "sacrebleu_version": "2.6.0",
+        "paired_confidence_intervals": {
+          "method": "paired sentence bootstrap percentile interval",
+          "confidence_level": 0.95,
+          "samples": 2000,
+          "seed": 42,
+          "delta_intervals": {
+            "bleu": [
+              -0.098951,
+              0.164429
+            ],
+            "chrf": [
+              0.065938,
+              0.355081
+            ]
+          }
+        }
+      }
+    },
+    "larger_apertium_wikipedia_adapter": {
+      "selection": {
+        "source_revision": "6d2c13a736eb2725a066da3460c707ad579cd145",
+        "rows_considered": 112,
+        "git_blob_sha1": {
+          "uzb-big.txt": "c658694d0d00bc8a55476fa071b1de9be395e6e1",
+          "kaz-big.txt": "8a8ee86e4de744d3422e5aac00d2d44f994600b6",
+          "COPYING": "10926e87f113fb026c366866d6fa466061562870"
+        }
+      },
+      "validation_source": {
+        "corpus": "Apertium story used only for checkpoint validation in this run",
+        "source_revision": "655fe68028d8560ec28f5ec37e6b5a660e704bc1",
+        "candidate_revision": "d13f750950ca7a5cf0f2931a6e315b0ea3fc30e3"
+      },
+      "training": {
+        "evidence_status": "genuine",
+        "created_at": "2026-12-11T02:20:19.464574+00:00",
+        "source_lang": "uzn_Latn",
+        "target_lang": "kaz_Cyrl",
+        "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+        "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+        "corpus": "elmurod1202/apertium-kaz-uzb",
+        "corpus_revision": "6d2c13a736eb2725a066da3460c707ad579cd145",
+        "license_evidence": "Astana Kazakh Wikipedia text and attribution https://kk.wikipedia.org/wiki/Астана under Wikimedia CC BY-SA terms https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content; paired translations pinned at https://github.com/elmurod1202/apertium-kaz-uzb/commit/6d2c13a736eb2725a066da3460c707ad579cd145; separate Apertium story validation uses the previously audited GPL-3.0 source.",
+        "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+        "manifest_commit": "93c653e4c1f3a137f113f87af908a82119dd4bc6",
+        "corpus_file_sha256": {
+          "uzn_Latn": "8af678f61963e44ca6a7eef3dc6f86505661d2011b396c4d911105f85251da51",
+          "kaz_Cyrl": "6df58b3abb141ce23dde9d19495020fedf31ff656f9dacbabdd0fbf05b7dc5cd"
+        },
+        "filter": "Normalized exact and RapidFuzz ratio on either language against dev and devtest",
+        "near_threshold": 90,
+        "filter_counts": {
+          "input": 112,
+          "empty": 0,
+          "exact_overlap": 0,
+          "duplicates": 0,
+          "near_overlap": 0,
+          "eligible": 112
+        },
+        "train_count": 112,
+        "seed": 42,
+        "max_length": 128,
+        "requested_steps": 40,
+        "batch_size": 1,
+        "gradient_accumulation_steps": 4,
+        "learning_rate": 0.0002,
+        "precision": "fp16",
+        "lora": {
+          "rank": 8,
+          "alpha": 16,
+          "dropout": 0.05,
+          "target_modules": [
+            "q_proj",
+            "v_proj"
+          ]
+        },
+        "train_loss": 1.6230451822280885,
+        "steps_completed": 40,
+        "runtime_seconds": 50.2457,
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "torch_version": "2.9.1+cu128",
+        "trainable_parameters": 1179648,
+        "checkpoint_selection": {
+          "metric": "eval_loss",
+          "best_checkpoint": "checkpoint-40",
+          "best_loss": 1.850857138633728,
+          "validation_history": [
+            {
+              "step": 10,
+              "eval_loss": 1.8905222415924072
+            },
+            {
+              "step": 20,
+              "eval_loss": 1.8734394311904907
+            },
+            {
+              "step": 30,
+              "eval_loss": 1.8572237491607666
+            },
+            {
+              "step": 40,
+              "eval_loss": 1.850857138633728
+            }
+          ]
+        },
+        "independent_validation": {
+          "pairs": 39,
+          "filter_counts": {
+            "input": 39,
+            "empty": 0,
+            "exact_overlap": 0,
+            "duplicates": 0,
+            "near_overlap": 0,
+            "eligible": 39
+          },
+          "train_validation_excluded": {
+            "exact": 0,
+            "near": 0
+          },
+          "file_sha256": {
+            "uzn_Latn": "23499fac1b1ecc8ba00b78e49359b31e9a121c389b04e4685e5c355c8c6f3ea3",
+            "kaz_Cyrl": "dfcb8b0b3d3a22258bcf403cc8482abfc237ab1dbe2506fe0a76bf422d486f0e"
+          }
+        }
+      },
+      "forward_devtest_comparison": {
+        "matched_settings": {
+          "dataset": "openlanguagedata/flores_plus",
+          "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+          "model": "facebook/nllb-200-distilled-600M",
+          "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+          "source_lang": "uzn_Latn",
+          "target_lang": "kaz_Cyrl",
+          "direction": "forward",
+          "split": "devtest",
+          "route": "direct",
+          "sentence_pairs": 1012,
+          "frozen_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+          "frozen_manifest_commit": "93c653e4c1f3a137f113f87af908a82119dd4bc6",
+          "seed": 42,
+          "num_beams": 4,
+          "max_new_tokens": 128,
+          "do_sample": false,
+          "device": "cuda",
+          "batch_size": 8,
+          "precision": "float32"
+        },
+        "metric_signatures": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+        },
+        "scale": "0–100 (higher is better)",
+        "routes": {
+          "baseline": {
+            "bleu": 13.870266,
+            "chrf": 48.331987,
+            "empty_outputs": 0
+          },
+          "lora": {
+            "bleu": 14.010767,
+            "chrf": 48.995931,
+            "empty_outputs": 0
+          }
+        },
+        "delta_lora_minus_baseline": {
+          "bleu": 0.140501,
+          "chrf": 0.663944
+        },
+        "output_sha256": {
+          "baseline": "6757787fa7347769395d7854098b3348d2bf4e86bd7e5cc67377fb787d503438",
+          "lora": "edbe1a6dfe6d169659b09ca3a90b4dbe445e7fa6d07dbec75111c7a5873db33a"
+        },
+        "paired_confidence_intervals": {
+          "method": "paired sentence bootstrap percentile interval",
+          "confidence_level": 0.95,
+          "samples": 2000,
+          "seed": 42,
+          "delta_intervals": {
+            "bleu": [
+              -0.120426,
+              0.401497
+            ],
+            "chrf": [
+              0.408985,
+              0.918712
+            ]
+          }
+        },
+        "run_timing": {
+          "baseline": {
+            "created_at": "2026-12-11T00:52:38.990553+00:00",
+            "model_load_seconds": 21.675,
+            "generation_seconds": 258.9795,
+            "latency_method": "perf_counter around model loading and batched generation, including tokenization and decode"
+          },
+          "lora": {
+            "created_at": "2026-12-11T02:26:14.655459+00:00",
+            "model_load_seconds": 17.6456,
+            "generation_seconds": 219.1506,
+            "latency_method": "perf_counter around model loading and batched generation, including tokenization and decode"
+          }
+        },
         "sacrebleu_version": "2.6.0"
       }
     }
+  },
+  "final_reverse_audit": {
+    "sacrebleu_version": "2.6.0",
+    "frozen_manifest_commit": "93c653e4c1f3a137f113f87af908a82119dd4bc6",
+    "full_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+    "subset_manifest_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+    "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+    "full_nllb": {
+      "count": 1012,
+      "predictions_sha256": "af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a",
+      "verified_source_and_target_tags": [
+        "kaz_Cyrl",
+        "uzn_Latn"
+      ],
+      "runner_language_controls": [
+        "kaz_Cyrl",
+        "eng_Latn",
+        "uzn_Latn"
+      ],
+      "model_checkpoints": {
+        "facebook/nllb-200-distilled-600M": "f8d333a098d19b4fd9a8b18f94170487ad3f821d"
+      },
+      "decoding": {
+        "seed": 42,
+        "num_beams": 4,
+        "max_new_tokens": 128,
+        "do_sample": false,
+        "batch_size": 8,
+        "device": "cuda"
+      },
+      "timing": {
+        "model_load_seconds": 18.8392,
+        "generation_seconds": 555.5059
+      },
+      "script_counts": {
+        "direct": {
+          "latin_only": 1011,
+          "cyrillic_only": 0,
+          "mixed_or_other": 1,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "pivot": {
+          "latin_only": 1012,
+          "cyrillic_only": 0,
+          "mixed_or_other": 0,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "english_intermediate": {
+          "latin_only": 1012,
+          "cyrillic_only": 0,
+          "mixed_or_other": 0,
+          "no_letters": 0,
+          "empty": 0
+        }
+      },
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 11.61488,
+          "chrf": 48.444286,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 10.861737,
+          "chrf": 47.155506,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      }
+    },
+    "matched_100": {
+      "nllb": {
+        "count": 100,
+        "predictions_sha256": "c2f950e7aab8bae7b51ba15d51999b8bedfbb47c1af01bcdeb4d8611fbfb3eec",
+        "verified_source_and_target_tags": [
+          "kaz_Cyrl",
+          "uzn_Latn"
+        ],
+        "runner_language_controls": [
+          "kaz_Cyrl",
+          "eng_Latn",
+          "uzn_Latn"
+        ],
+        "model_checkpoints": {
+          "facebook/nllb-200-distilled-600M": "f8d333a098d19b4fd9a8b18f94170487ad3f821d"
+        },
+        "decoding": {
+          "seed": 42,
+          "num_beams": 4,
+          "max_new_tokens": 128,
+          "do_sample": false,
+          "batch_size": 8,
+          "device": "cuda"
+        },
+        "timing": {
+          "scope": "No separate generation. Re-scored from the full run."
+        },
+        "script_counts": {
+          "direct": {
+            "latin_only": 100,
+            "cyrillic_only": 0,
+            "mixed_or_other": 0,
+            "no_letters": 0,
+            "empty": 0
+          },
+          "pivot": {
+            "latin_only": 100,
+            "cyrillic_only": 0,
+            "mixed_or_other": 0,
+            "no_letters": 0,
+            "empty": 0
+          },
+          "english_intermediate": {
+            "latin_only": 100,
+            "cyrillic_only": 0,
+            "mixed_or_other": 0,
+            "no_letters": 0,
+            "empty": 0
+          }
+        },
+        "scale": "0–100 (higher is better)",
+        "routes": {
+          "direct": {
+            "bleu": 11.063399,
+            "chrf": 49.556354,
+            "empty_outputs": 0
+          },
+          "pivot": {
+            "bleu": 9.441855,
+            "chrf": 48.007851,
+            "empty_outputs": 0
+          }
+        },
+        "metric_signatures": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+        }
+      },
+      "m2m100-direct": {
+        "count": 100,
+        "predictions_sha256": "ecfe702f44b28980e708279a234532c29d624fbd415867bb54d99a83b99278e8",
+        "verified_source_and_target_tags": [
+          "kaz_Cyrl",
+          "uzn_Latn"
+        ],
+        "runner_language_controls": [
+          "kk",
+          "uz"
+        ],
+        "model_checkpoints": {
+          "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+        },
+        "decoding": {
+          "seed": 42,
+          "num_beams": 4,
+          "max_new_tokens": 128,
+          "do_sample": false,
+          "batch_size": 1,
+          "device": "cuda"
+        },
+        "timing": {
+          "model_load_seconds": 12.116,
+          "generation_seconds": 134.7089
+        },
+        "script_counts": {
+          "direct": {
+            "latin_only": 100,
+            "cyrillic_only": 0,
+            "mixed_or_other": 0,
+            "no_letters": 0,
+            "empty": 0
+          }
+        },
+        "scale": "0–100 (higher is better)",
+        "routes": {
+          "direct": {
+            "bleu": 0.468266,
+            "chrf": 9.92786,
+            "empty_outputs": 0
+          }
+        },
+        "metric_signatures": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+        }
+      },
+      "m2m100-pivot": {
+        "count": 100,
+        "predictions_sha256": "6bcaf7316c585ba1f29ac92f35147e5d4d556404a1fb95271834eeaadc7430b7",
+        "verified_source_and_target_tags": [
+          "kaz_Cyrl",
+          "uzn_Latn"
+        ],
+        "runner_language_controls": [
+          "kk",
+          "en",
+          "uz"
+        ],
+        "model_checkpoints": {
+          "facebook/m2m100_418M": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636"
+        },
+        "decoding": {
+          "seed": 42,
+          "num_beams": 4,
+          "max_new_tokens": 128,
+          "do_sample": false,
+          "batch_size": 1,
+          "device": "cuda"
+        },
+        "timing": {
+          "model_load_seconds": 12.8979,
+          "generation_seconds": 443.9988
+        },
+        "script_counts": {
+          "pivot": {
+            "latin_only": 100,
+            "cyrillic_only": 0,
+            "mixed_or_other": 0,
+            "no_letters": 0,
+            "empty": 0
+          },
+          "english_intermediate": {
+            "latin_only": 100,
+            "cyrillic_only": 0,
+            "mixed_or_other": 0,
+            "no_letters": 0,
+            "empty": 0
+          }
+        },
+        "scale": "0–100 (higher is better)",
+        "routes": {
+          "pivot": {
+            "bleu": 0.529161,
+            "chrf": 12.534146,
+            "empty_outputs": 0
+          }
+        },
+        "metric_signatures": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+        }
+      },
+      "opus-pivot": {
+        "count": 100,
+        "predictions_sha256": "4e353b2f9a3a88bc1227f9d44adb2fe0e5bc3b36c43ad4d5391f90c58882d03f",
+        "verified_source_and_target_tags": [
+          "kaz_Cyrl",
+          "uzn_Latn"
+        ],
+        "runner_language_controls": [
+          "kaz_Cyrl",
+          "trk→en",
+          ">>uzb_Latn<<"
+        ],
+        "model_checkpoints": {
+          "Helsinki-NLP/opus-mt-trk-en": "be5007c9e9ab775de82c5d7409ae7d2b330190cc",
+          "Helsinki-NLP/opus-mt-en-trk": "f9d8f6cd9d95d2f8ce34943c1f6cfe610d3bbf92"
+        },
+        "decoding": {
+          "seed": 42,
+          "num_beams": 4,
+          "max_new_tokens": 128,
+          "do_sample": false,
+          "batch_size": 1,
+          "device": "cuda"
+        },
+        "timing": {
+          "model_load_seconds": 22.99,
+          "generation_seconds": 234.0318
+        },
+        "script_counts": {
+          "pivot": {
+            "latin_only": 98,
+            "cyrillic_only": 0,
+            "mixed_or_other": 2,
+            "no_letters": 0,
+            "empty": 0
+          },
+          "english_intermediate": {
+            "latin_only": 100,
+            "cyrillic_only": 0,
+            "mixed_or_other": 0,
+            "no_letters": 0,
+            "empty": 0
+          }
+        },
+        "scale": "0–100 (higher is better)",
+        "routes": {
+          "pivot": {
+            "bleu": 0.249982,
+            "chrf": 19.806185,
+            "empty_outputs": 0
+          }
+        },
+        "metric_signatures": {
+          "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+          "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+        }
+      }
+    },
+    "script_method": "Unicode letter names (Lu/Ll/Lt/Lo); modifier letters such as Uzbek apostrophes are ignored. This checks script, not language identity."
   }
 }

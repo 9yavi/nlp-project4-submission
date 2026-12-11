@@ -1,2 +1,2 @@
-sacrebleu>=2.5,<3
+sacrebleu==2.6.0
 sacremoses>=0.1,<0.2

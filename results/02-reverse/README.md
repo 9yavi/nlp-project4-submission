@@ -48,7 +48,19 @@ The full held-out run took 18.8392 seconds to load the model and 555.5059 second
 
 All routes produced nonempty hypotheses. The two M2M100 routes each produced 100 outputs containing Latin letters and no Cyrillic letters. OPUS-MT produced 98 outputs with Latin and no Cyrillic letters and two with both. This character check provides script evidence. NLLB's 100-item scores were recomputed from the matching full-run outputs. Its timing describes the full run only. M1's GPU generation timings on 100 items were 134.7089 seconds for M2M100 direct, 443.9988 seconds for M2M100 pivot and 234.0318 seconds for OPUS-MT pivot. The subset scores compare the models on identical references. The 1,012-item NLLB scores above characterize the full held-out run.
 
-[`metrics.json`](metrics.json) contains the shareable aggregate scores, exact metric signatures, run settings, revisions and checksums. The report was built from the saved runs. The output checksums, row counts, ordered IDs, matched references and empty-output counts were checked against those local artifacts before publishing the aggregate.
+[`metrics.json`](metrics.json) contains the shareable aggregate scores, signatures, settings, checkpoint revisions, timing, and checksums. The final audit recomputes SacreBLEU 2.6.0 from saved predictions against the pinned FLORES+ source and reference text. All tested output IDs, sources, and references matched in order. The 100 NLLB predictions exactly match the corresponding full-run records.
+
+```sh
+python3 -m src.reverse.audit --data-dir "$FLORES_EXPORTS" --runs-dir runs/reverse
+```
+
+The full NLLB direct output had Latin-only letters on 1,011 rows and mixed or other-script letters on one. The English-pivot output was Latin-only on all 1,012 rows. Each matched NLLB and M2M100 route was Latin-only on all 100 rows. OPUS-MT had 98 Latin-only and two mixed-script rows. Every pivot record contained a nonempty, Latin-only English intermediate. Script counting ignores modifier letters such as Uzbek apostrophes, and measures orthography independently of translation quality. There were zero empty final predictions. The 100-row design was retained for the secondary systems. The three measured single-item generation routes took 812.74 seconds for 100 items on the available RTX 4060 Laptop GPU, projecting about 2 hours 17 minutes on 1,012 items before loading and scoring. The primary NLLB result covers all 1,012 items.
+
+### Team handoff
+
+- The local M3/M4 input is `runs/reverse/nllb-devtest-1012.jsonl`, with the sidecar `runs/reverse/nllb-devtest-1012.settings.json`. The row schema is `id`, `source` (Kazakh), `reference` (Northern Uzbek), `direct`, `pivot_en`, and `pivot`. Join with the stable string `id` in the order of `results/02-data/frozen-devtest.json`, SHA-256 `f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91`.
+- The local matched M3/M4 inputs are `runs/reverse/expanded-devtest-100/{nllb-matched,m2m100-direct,m2m100-pivot,opus-pivot}.jsonl` and their corresponding `.settings.json` sidecars. Secondary outputs have `id`, `source`, `reference`, and `translation`; both secondary pivot outputs also contain `pivot_en`. The manifest SHA-256 is `e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4`.
+- The paired and per-sentence data stay local until the team confirms a shared location and M3/M4 recipients. M3 owns judging and bilingual calibration. M5 can use this README, `metrics.json`, and the aggregate summary in [PR #1](https://github.com/9yavi/nlp-project4-submission/pull/1).
 
 ## Verification
 
@@ -89,4 +101,31 @@ The earlier synthetic CUDA smoke used two checked-in fixture records and complet
 | NLLB with Apertium LoRA | 1,012 | 13.897381 | 48.536184 | 0 |
 | LoRA minus baseline | | +0.027115 | +0.204197 | |
 
-The comparison independently re-scores both saved outputs and verifies identical ordered IDs, sources, references, checkpoint, precision and decoding settings. The measured gains are small. The pilot covers 39 training pairs from one story and one training seed. Tests after the adapter follow-up passed in the Task 02 checkout (15) and in the M1/M2 integration export (26).
+The comparison independently re-scores both saved outputs and verifies identical ordered IDs, sources, references, checkpoint, precision and decoding settings. The measured gains are small. The pilot covers 39 training pairs from one story and one training seed. Paired sentence bootstrap with 2,000 draws at seed 42 gave 95% intervals of [−0.098951, +0.164429] for the BLEU delta and [+0.065938, +0.355081] for the chrF delta. These intervals resample held-out sentences for the fixed fitted adapter.
+
+### Larger adapter with independent validation
+
+The candidate card still has no corpus-wide training license. Its article uses books, news, and multiple upstream sources. KazParC was also checked and covers Kazakh with English, Russian and Turkish. The direct Tatoeba `kk`–`uz` export reports 9 alignments for its latest indexed OPUS release. Apertium provides a larger traceable alternative. Its commit `6d2c13a736eb2725a066da3460c707ad579cd145` adds exactly 112 Kazakh/Uzbek pairs taken and translated from the Astana Kazakh Wikipedia article. Both numbered files and the repository license are pinned and verified. Wikimedia publishes text reuse terms and attribution requirements. Apertium supplies the translated files under its repository `COPYING`. The underlying article and the adaptation are attributed here. Source text and weights stay local. [Candidate card](https://huggingface.co/datasets/Sanatbek/uzbek-kazakh-parallel-corpora) · [Candidate article](https://pmc.ncbi.nlm.nih.gov/articles/PMC10904177/) · [KazParC](https://aclanthology.org/2024.lrec-main.842/) · [OPUS Tatoeba metadata](https://opus.nlpl.eu/opusapi/?source=kk&target=uz&corpus=Tatoeba&preprocessing=moses) · [Apertium source commit](https://github.com/elmurod1202/apertium-kaz-uzb/commit/6d2c13a736eb2725a066da3460c707ad579cd145) · [Astana article](https://kk.wikipedia.org/wiki/%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0) · [Wikimedia text-use terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content)
+
+Training starts from the original pinned NLLB checkpoint. The 112 Wikipedia pairs form the training corpus and the 39 earlier story pairs form its separate validation corpus. Both splits undergo the same normalized pair deduplication and either-language exact/near screening against FLORES+ `dev` and `devtest`. An additional either-language comparison prevents train/validation overlap across the two source documents. Checkpoints at steps 10, 20, 30 and 40 are ranked by validation loss. FLORES+ devtest is used for the final matched comparison after that selection.
+
+The screening retained all 112 training pairs and all 39 validation pairs. Both splits had zero empty or duplicate pairs and zero normalized exact or ≥90 RapidFuzz overlap with the union of FLORES+ `dev` and `devtest`, checked on either language. Zero training pairs were removed by the train/validation cross-check. At steps 10, 20, 30 and 40, validation losses were respectively 1.890522, 1.873439, 1.857224 and 1.850857. Checkpoint 40 was selected. The run used one seed and one article for training, with one separate story for validation.
+
+Fetch `texts/uzb-big.txt`, `texts/kaz-big.txt` and `COPYING` at the pinned Wikipedia-pair commit into `WIKI_INPUTS` outside Git. The earlier story selection stays in `LORA_INPUTS/selected`. Reuse the frozen baseline generated above.
+
+```sh
+WIKI_SHA=6d2c13a736eb2725a066da3460c707ad579cd145
+WIKI_RIGHTS="https://kk.wikipedia.org/wiki/Астана ; https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content ; https://github.com/elmurod1202/apertium-kaz-uzb/commit/$WIKI_SHA"
+python3 -m src.dataset.apertium_wiki --inputs "$WIKI_INPUTS" --output "$WIKI_INPUTS/selected"
+python3 -m src.reverse.adapter --data-dir "$FLORES_EXPORTS" --dataset-revision "$REV" --corpus elmurod1202/apertium-kaz-uzb --corpus-revision "$WIKI_SHA" --license-evidence "$WIKI_RIGHTS" --uzbek "$WIKI_INPUTS/selected/train.uz.txt" --kazakh "$WIKI_INPUTS/selected/train.kk.txt" --validation-uzbek "$LORA_INPUTS/selected/train.uz.txt" --validation-kazakh "$LORA_INPUTS/selected/train.kk.txt" --eval-steps 10 --steps 40 --train-count 112 --model-dir "$NLLB_LOCAL" --output checkpoints/task02-lora-apertium-wiki
+python3 -m src.reverse.run --data-dir "$FLORES_EXPORTS" --dataset-revision "$REV" --direction forward --direct-only --split devtest --limit 0 --batch-size 8 --device cuda --model-dir "$NLLB_LOCAL" --adapter checkpoints/task02-lora-apertium-wiki --output runs/reverse/adapter-forward-apertium-wiki.jsonl
+python3 -m src.reverse.compare_adapter runs/reverse/adapter-forward-base.jsonl runs/reverse/adapter-forward-apertium-wiki.jsonl --bootstrap 2000
+```
+
+| Matched forward direct system | Sentences | BLEU | chrF | Empty outputs |
+| --- | ---: | ---: | ---: | ---: |
+| NLLB baseline | 1,012 | 13.870266 | 48.331987 | 0 |
+| NLLB with 112-pair LoRA | 1,012 | 14.010767 | 48.995931 | 0 |
+| Larger LoRA minus baseline | | +0.140501 | +0.663944 | |
+
+Paired sentence bootstrap at seed 42 with 2,000 draws gave 95% delta intervals of [−0.120426, +0.401497] for BLEU and [+0.408985, +0.918712] for chrF. The chrF interval is above zero. The BLEU interval includes zero. The intervals quantify sentence-level sampling variability for these fixed fitted models, and the training corpus covers one article. The final checkout passed 19 tests and the local M1/M2 integration export passed 30 tests.

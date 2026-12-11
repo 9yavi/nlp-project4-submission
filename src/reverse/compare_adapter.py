@@ -33,7 +33,33 @@ def read_run(path, ids, adapter):
     return rows, settings
 
 
-def compare_saved(base_path, adapter_path):
+def paired_intervals(baseline, adapted, samples, seed=42):
+    import numpy as np
+    from sacrebleu.metrics import BLEU, CHRF
+
+    references = [[row["reference"] for row in baseline]]
+    metrics = {"bleu": BLEU(tokenize="13a", smooth_method="exp"),
+               "chrf": CHRF(char_order=6, word_order=0, beta=2)}
+    intervals = {}
+    for name, metric in metrics.items():
+        base_stats, lora_stats = [np.asarray(metric._extract_corpus_statistics(
+            [row["translation"] for row in run], references
+        )) for run in (baseline, adapted)]
+        random = np.random.default_rng(seed)
+        deltas = []
+        for start in range(0, samples, 32):
+            sampled = random.integers(0, len(baseline), size=(min(32, samples - start), len(baseline)))
+            left = base_stats[sampled].sum(axis=1)
+            right = lora_stats[sampled].sum(axis=1)
+            for base, lora in zip(left, right, strict=True):
+                deltas.append(metric._compute_score_from_stats(lora.tolist()).score -
+                              metric._compute_score_from_stats(base.tolist()).score)
+        intervals[name] = [round(float(value), 6) for value in np.percentile(deltas, [2.5, 97.5])]
+    return {"method": "paired sentence bootstrap percentile interval", "confidence_level": 0.95,
+            "samples": samples, "seed": seed, "delta_intervals": intervals}
+
+
+def compare_saved(base_path, adapter_path, bootstrap=0):
     raw = MANIFEST.read_bytes()
     manifest = json.loads(raw)
     ids = manifest["ids"]
@@ -49,7 +75,7 @@ def compare_saved(base_path, adapter_path):
     if actual != expected:
         raise ValueError("runs do not use the committed forward devtest protocol")
     routes = {name: settings["routes"]["direct"] for name, settings in (("baseline", base), ("lora", lora))}
-    return {
+    evidence = {
         "matched_settings": {key: base[key] for key in MATCHED_SETTINGS},
         "metric_signatures": base["metric_signatures"], "scale": base["scale"],
         "routes": routes,
@@ -57,15 +83,21 @@ def compare_saved(base_path, adapter_path):
                                       for metric in ("bleu", "chrf")},
         "output_sha256": {"baseline": base["output_sha256"], "lora": lora["output_sha256"]},
     }
+    if bootstrap:
+        evidence["paired_confidence_intervals"] = paired_intervals(baseline, adapted, bootstrap)
+    return evidence
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("adapter", type=Path)
+    parser.add_argument("--bootstrap", type=int, default=0)
     args = parser.parse_args()
+    if args.bootstrap < 0:
+        parser.error("--bootstrap must be nonnegative")
     try:
-        print(json.dumps(compare_saved(args.baseline, args.adapter), indent=2, ensure_ascii=False))
+        print(json.dumps(compare_saved(args.baseline, args.adapter, args.bootstrap), indent=2, ensure_ascii=False))
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

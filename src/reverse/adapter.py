@@ -45,7 +45,22 @@ def filter_corpus(uzbek_path, kazakh_path, benchmark, matches):
                                                   "near_overlap", "eligible")}
 
 
-def train(args, pairs, output):
+def disjoint_training(pairs, validation, matches):
+    validation_uz, validation_kk = ({normalize(pair[column]) for pair in validation} for column in (0, 1))
+    disjoint = []
+    excluded = {"exact": 0, "near": 0}
+    for uzbek, kazakh in pairs:
+        uz, kk = normalize(uzbek), normalize(kazakh)
+        if uz in validation_uz or kk in validation_kk:
+            excluded["exact"] += 1
+        elif matches(uz, validation_uz) or matches(kk, validation_kk):
+            excluded["near"] += 1
+        else:
+            disjoint.append((uzbek, kazakh))
+    return disjoint, excluded
+
+
+def train(args, pairs, output, validation=()):
     import torch
     from peft import LoraConfig, TaskType, get_peft_model
     from transformers import (AutoModelForSeq2SeqLM, AutoTokenizer, DataCollatorForSeq2Seq,
@@ -70,25 +85,42 @@ def train(args, pairs, output):
     model.config.use_cache = False
     model = get_peft_model(model, LoraConfig(task_type=TaskType.SEQ_2_SEQ_LM, r=8, lora_alpha=16,
                                             lora_dropout=0.05, target_modules=["q_proj", "v_proj"]))
-    examples = [tokenizer(uz, text_target=kk, max_length=128, truncation=True) for uz, kk in pairs]
+    def examples(bitext):
+        return [tokenizer(uz, text_target=kk, max_length=128, truncation=True) for uz, kk in bitext]
+
+    selection = {}
+    if validation:
+        selection = {"eval_strategy": "steps", "eval_steps": args.eval_steps, "save_steps": args.eval_steps,
+                     "load_best_model_at_end": True, "metric_for_best_model": "eval_loss",
+                     "greater_is_better": False, "save_total_limit": 2, "per_device_eval_batch_size": 2}
     trainer = Seq2SeqTrainer(
-        model=model, train_dataset=examples, processing_class=tokenizer,
+        model=model, train_dataset=examples(pairs), eval_dataset=examples(validation) if validation else None,
+        processing_class=tokenizer,
         data_collator=DataCollatorForSeq2Seq(tokenizer, model=model),
         args=Seq2SeqTrainingArguments(
-            output_dir=str(output), max_steps=args.steps, per_device_train_batch_size=1,
+            output_dir=str(output / "selection-checkpoints" if validation else output),
+            max_steps=args.steps, per_device_train_batch_size=1,
             gradient_accumulation_steps=4, learning_rate=2e-4, seed=SEED,
             fp16=True, gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
-            save_strategy="no", report_to=[],
-            logging_steps=1, dataloader_pin_memory=False,
+            save_strategy="steps" if validation else "no", report_to=[],
+            logging_steps=args.eval_steps if validation else 1, dataloader_pin_memory=False, **selection,
         ),
     )
     started = perf_counter()
     result = trainer.train()
     model.save_pretrained(output)
     tokenizer.save_pretrained(output)
-    return {"train_loss": result.training_loss, "steps_completed": result.global_step,
-            "runtime_seconds": round(perf_counter() - started, 4), "gpu": torch.cuda.get_device_name(0),
-            "torch_version": torch.__version__, "trainable_parameters": model.get_nb_trainable_parameters()[0]}
+    metrics = {"train_loss": result.training_loss, "steps_completed": result.global_step,
+               "runtime_seconds": round(perf_counter() - started, 4), "gpu": torch.cuda.get_device_name(0),
+               "torch_version": torch.__version__, "trainable_parameters": model.get_nb_trainable_parameters()[0]}
+    if validation:
+        metrics["checkpoint_selection"] = {
+            "metric": "eval_loss", "best_checkpoint": Path(trainer.state.best_model_checkpoint).name,
+            "best_loss": trainer.state.best_metric,
+            "validation_history": [{"step": row["step"], "eval_loss": row["eval_loss"]}
+                                   for row in trainer.state.log_history if "eval_loss" in row],
+        }
+    return metrics
 
 
 def main():
@@ -96,9 +128,13 @@ def main():
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--dataset-revision")
     parser.add_argument("--corpus-revision")
+    parser.add_argument("--corpus", default="Sanatbek/uzbek-kazakh-parallel-corpora")
     parser.add_argument("--license-evidence", help="Citation for confirmed corpus training rights")
     parser.add_argument("--uzbek", type=Path)
     parser.add_argument("--kazakh", type=Path)
+    parser.add_argument("--validation-uzbek", type=Path)
+    parser.add_argument("--validation-kazakh", type=Path)
+    parser.add_argument("--eval-steps", type=int, default=10)
     parser.add_argument("--smoke-fixture", action="store_true", help="Use solely the checked-in synthetic fixture")
     parser.add_argument("--model-dir", type=Path)
     parser.add_argument("--model-revision", default=MODEL_REVISION)
@@ -114,8 +150,12 @@ def main():
             raise ValueError("choose a new directory under the ignored checkpoints/ directory")
         production = (args.data_dir, args.dataset_revision, args.corpus_revision,
                       args.license_evidence, args.uzbek, args.kazakh)
+        validation_files = (args.validation_uzbek, args.validation_kazakh)
+        if any(validation_files) and (not all(validation_files) or args.eval_steps <= 0 or
+                                     args.steps % args.eval_steps):
+            raise ValueError("validation requires both files and an evaluation interval that divides training steps")
         if args.smoke_fixture:
-            if any(production):
+            if any(production) or any(validation_files):
                 raise ValueError("fixture mode does not take licensed-corpus or benchmark parameters")
             fixture = ROOT / "tests/fixtures/translations.jsonl"
             fixture_alignment(fixture)
@@ -141,16 +181,29 @@ def main():
             return process.extractOne(text, references, scorer=fuzz.ratio, score_cutoff=NEAR_THRESHOLD) is not None
 
         eligible, counts = filter_corpus(args.uzbek, args.kazakh, dev + heldout, has_near_match)
+        validation = []
+        validation_summary = None
+        if all(validation_files):
+            validation, validation_counts = filter_corpus(*validation_files, dev + heldout, has_near_match)
+            if not validation:
+                raise ValueError("no independent validation pairs remain after FLORES+ screening")
+            eligible, exclusions = disjoint_training(eligible, validation, has_near_match)
+            validation_summary = {
+                "pairs": len(validation), "filter_counts": validation_counts,
+                "train_validation_excluded": exclusions,
+                "file_sha256": {lang: hashlib.sha256(path.read_bytes()).hexdigest()
+                                for lang, path in zip((UZBEK, KAZAKH), validation_files, strict=True)},
+            }
         if not eligible:
             raise ValueError("no training pairs remain after filtering")
         random.Random(SEED).shuffle(eligible)
         pairs = eligible[:args.train_count]
         started = datetime.now(timezone.utc).isoformat()
-        metrics = train(args, pairs, output)
+        metrics = train(args, pairs, output, validation)
         evidence = {
             "evidence_status": "genuine", "created_at": started, "source_lang": UZBEK, "target_lang": KAZAKH,
             "dataset_revision": args.dataset_revision, "model_revision": args.model_revision,
-            "corpus": "Sanatbek/uzbek-kazakh-parallel-corpora", "corpus_revision": args.corpus_revision,
+            "corpus": args.corpus, "corpus_revision": args.corpus_revision,
             "license_evidence": args.license_evidence, "manifest_sha256": frozen_hash,
             "manifest_commit": frozen_commit, "corpus_file_sha256": {
                 lang: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -162,6 +215,8 @@ def main():
             "lora": {"rank": 8, "alpha": 16, "dropout": 0.05, "target_modules": ["q_proj", "v_proj"]},
             **metrics,
         }
+        if validation_summary:
+            evidence["independent_validation"] = validation_summary
         with (output / "task02-training.json").open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(json.dumps(evidence, indent=2) + "\n")
         print(json.dumps({"filter_counts": counts, "train_count": len(pairs), **metrics}, indent=2))
