@@ -82,6 +82,18 @@ def verify_adapter(directory, model_revision, dataset_revision, manifest_hash, m
         manifest_hash, manifest_commit
     ):
         raise ValueError("the adapter was decontaminated against a different frozen benchmark")
+    return metadata
+
+
+def verify_adaptation_weights(directory, metadata, method, filename):
+    expected = metadata.get("checkpoint_selection", {}).get("weights_sha256")
+    if metadata.get("method") != method or not expected:
+        raise ValueError(f"checkpoint lacks verified {method} training evidence")
+    with (directory / filename).open("rb") as weights:
+        measured = hashlib.file_digest(weights, "sha256").hexdigest()
+    if measured != expected:
+        raise ValueError(f"{method} checkpoint weights differ from the selected checkpoint hash")
+    return measured
 
 
 def load_translator(args, source_lang, target_lang):
@@ -102,6 +114,10 @@ def load_translator(args, source_lang, target_lang):
         from peft import PeftModel
 
         model = PeftModel.from_pretrained(model, args.adapter, local_files_only=True).eval()
+    if args.partial:
+        from src.reverse.partial import load_partial_weights
+
+        load_partial_weights(model, args.partial)
     tokenizers = {lang: AutoTokenizer.from_pretrained(location, src_lang=lang, **kwargs)
                   for lang in (source_lang, PIVOT)}
     target_ids = {lang: tokenizers[source_lang].convert_tokens_to_ids(lang) for lang in (PIVOT, target_lang)}
@@ -129,7 +145,9 @@ def main():
     parser.add_argument("--direct-only", action="store_true", help="Forward adapter comparison only")
     parser.add_argument("--model-dir", type=Path)
     parser.add_argument("--model-revision", default=MODEL_REVISION)
-    parser.add_argument("--adapter", type=Path)
+    adaptation = parser.add_mutually_exclusive_group()
+    adaptation.add_argument("--adapter", type=Path)
+    adaptation.add_argument("--partial", type=Path, help="Selected final-two-decoder-block checkpoint")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--output", type=Path, required=True)
@@ -141,8 +159,10 @@ def main():
             raise ValueError("batch size must be positive")
         if args.limit < 0 or (args.split == "devtest" and args.limit):
             raise ValueError("devtest must use the entire frozen set (--limit 0)")
-        if (args.direction == "forward") != args.direct_only or (args.adapter and not args.direct_only):
+        if (args.direction == "forward") != args.direct_only:
             raise ValueError("use forward and --direct-only together for the adapter comparison")
+        if (args.adapter or args.partial) and not args.direct_only:
+            raise ValueError("adapted checkpoints require the forward Direct route")
         output = args.output.resolve()
         if not output.is_relative_to(ROOT / "runs") or output.suffix != ".jsonl":
             raise ValueError("write local JSONL only within the ignored runs/ directory")
@@ -154,8 +174,19 @@ def main():
         if args.split == "devtest":
             manifest_hash = verify_manifest(MANIFEST, rows, audit, args.dataset_revision)
             manifest_commit = require_committed_manifest(MANIFEST)
-        if args.adapter:
-            verify_adapter(args.adapter, args.model_revision, args.dataset_revision, manifest_hash, manifest_commit)
+        adaptation_settings = {}
+        if args.adapter or args.partial:
+            checkpoint = args.adapter or args.partial
+            metadata = verify_adapter(checkpoint, args.model_revision, args.dataset_revision, manifest_hash,
+                                      manifest_commit)
+            if args.partial:
+                from src.reverse.partial import WEIGHTS
+
+                weight_hash = verify_adaptation_weights(checkpoint, metadata, "partial", WEIGHTS)
+                adaptation_settings = {"adaptation_method": "partial", "adaptation_checkpoint_sha256": weight_hash}
+            elif "method" in metadata:
+                weight_hash = verify_adaptation_weights(checkpoint, metadata, "lora", "adapter_model.safetensors")
+                adaptation_settings = {"adaptation_method": "lora", "adaptation_checkpoint_sha256": weight_hash}
         if args.limit:
             rows = rows[:args.limit]
         source_lang, target_lang = UZBEK, KAZAKH
@@ -183,7 +214,7 @@ def main():
             "batch_size": args.batch_size, "precision": "float32",
             "latency_method": "perf_counter around model loading and batched generation, including tokenization and decode",
             "model_load_seconds": round(model_load_seconds, 4), "generation_seconds": round(generation_seconds, 4),
-            **metrics,
+            **adaptation_settings, **metrics,
         }
         if args.direct_only:
             settings["route"] = "direct"

@@ -74,6 +74,8 @@ The submission starter check passed. The Task 02 checkout passed 13 unit tests. 
 
 ## Adapter
 
+The [13,485-pair comparison](adaptation-comparison.md) evaluates LoRA and the last two decoder blocks on the same training data and all 1,012 frozen forward IDs. Its [aggregate evidence](adaptation-comparison.json) includes paired intervals and checkpoint verification.
+
 The December update and aggregate evidence are recorded in the [expanded LoRA report](expanded-training.md).
 
 The tagged LoRA implementation is for the forward Uzbek→Kazakh direct comparison in the expanded matrix. It requires a pinned candidate corpus and documented training rights. It rejects length mismatches in the parallel files, filters normalized exact duplicates and corpus-to-benchmark exact or near matches in either language against both `dev` and `devtest`, using RapidFuzz ratio ≥90 for near matches. The training tokenizer verifies both language tags. The pilot records seed, sample and filter counts, hyperparameters, model and corpus revisions, input hashes and the frozen manifest version. Weights stay in ignored `checkpoints/`.
