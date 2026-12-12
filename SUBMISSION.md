@@ -12,7 +12,9 @@ Team Wolves compares direct Northern Uzbek → Kazakh translation with the same 
 | Forward metrics and run settings | [Forward](results/01-forward/README.md) | 1,012 baseline pairs and 100 matched examples |
 | Reverse metrics and run settings | [Reverse](results/02-reverse/README.md) | 1,012 baseline pairs and 100 matched examples |
 | Forward tagged adapter | [Report](results/02-reverse/expanded-training.md) and [aggregate evidence](results/02-reverse/expanded-training.json) | 5,000 Wikimedia training pairs, 250 validation, 1,012 test |
-| Further adaptation | `results/02-reverse/` | Planned comparison on 13,485 pairs |
+| Matched forward adaptation | [LoRA and decoder comparison](results/02-reverse/adaptation-comparison.md) | Both trained on 13,485 Wikimedia pairs and evaluated on 1,012 items |
+| Forward number preservation | [Experiment](results/01-forward/number-preservation.md) | Exploratory follow-up on the same 1,012 items |
+| Reverse and bidirectional adapters | `results/02-reverse/` | Pending separate results |
 | Three-round judging and bilingual calibration | `results/03-judging/` | Pending per-direction judgments, coverage, kappa and disagreements |
 | Error cases and analysis | `results/04-errors/` | Pending traceable success and failure examples |
 | Final report and presentation | `results/final/report.md`, `presentation/` | Pending |
