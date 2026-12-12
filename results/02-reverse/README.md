@@ -74,6 +74,8 @@ The submission starter check passed. The Task 02 checkout passed 13 unit tests. 
 
 ## Adapter
 
+The December update and aggregate evidence are recorded in the [expanded LoRA report](expanded-training.md).
+
 The tagged LoRA implementation is for the forward Uzbek→Kazakh direct comparison in the expanded matrix. It requires a pinned candidate corpus and documented training rights. It rejects length mismatches in the parallel files, filters normalized exact duplicates and corpus-to-benchmark exact or near matches in either language against both `dev` and `devtest`, using RapidFuzz ratio ≥90 for near matches. The training tokenizer verifies both language tags. The pilot records seed, sample and filter counts, hyperparameters, model and corpus revisions, input hashes and the frozen manifest version. Weights stay in ignored `checkpoints/`.
 
 The pilot uses 39 human-translated Apertium story pairs that can be traced independently within the original candidate corpus. The dataset article identifies Apertium as one of its Stage 1 sources. The translation team's progress report identifies the story and adaptation, and its pinned repository ships a GPL-3.0 `COPYING` file. The full candidate corpus still has no stated corpus-wide license. This pilot keeps source text and adapter weights local. [Dataset article](https://pmc.ncbi.nlm.nih.gov/articles/PMC10904177/) · [Translation team's progress report](https://www.wiki.apertium.org/wiki/User:Kamush/GSoC2021ProgresReport) · [Apertium license](https://github.com/elmurod1202/apertium-kaz-uzb/blob/655fe68028d8560ec28f5ec37e6b5a660e704bc1/COPYING) · [Candidate dataset](https://huggingface.co/datasets/Sanatbek/uzbek-kazakh-parallel-corpora)
