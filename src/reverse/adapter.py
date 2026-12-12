@@ -1,4 +1,4 @@
-"""Train a tagged forward NLLB LoRA pilot on an authorized parallel corpus."""
+"""Train a tagged forward NLLB LoRA adapter on an authorized parallel corpus."""
 
 import argparse
 import hashlib
@@ -18,28 +18,38 @@ from src.translate import MODEL, SEED
 NEAR_THRESHOLD = 90
 
 
+def has_near_match(text, references):
+    from rapidfuzz import fuzz, process
+
+    return process.extractOne(text, references, scorer=fuzz.ratio, score_cutoff=NEAR_THRESHOLD) is not None
+
+
 def filter_corpus(uzbek_path, kazakh_path, benchmark, matches):
     """Remove benchmark matches on either side, then deduplicate normalized pairs."""
+    with uzbek_path.open(encoding="utf-8-sig") as uzbek, kazakh_path.open(encoding="utf-8-sig") as kazakh:
+        return screen_pairs(zip_longest(uzbek, kazakh), benchmark, matches)
+
+
+def screen_pairs(pairs, benchmark, matches):
     eval_uz, eval_kk = (set(normalize(row[column]) for row in benchmark) for column in (1, 2))
     filtered, seen, counts = [], set(), Counter()
-    with uzbek_path.open(encoding="utf-8-sig") as uzbek, kazakh_path.open(encoding="utf-8-sig") as kazakh:
-        for uz, kk in zip_longest(uzbek, kazakh):
-            if uz is None or kk is None:
-                raise ValueError("parallel files have a different number of source and target lines")
-            counts["input"] += 1
-            pair = normalize(uz), normalize(kk)
-            if not all(pair):
-                counts["empty"] += 1
-            elif pair[0] in eval_uz or pair[1] in eval_kk:
-                counts["exact_overlap"] += 1
-            elif pair in seen:
-                counts["duplicates"] += 1
+    for uz, kk in pairs:
+        if uz is None or kk is None:
+            raise ValueError("parallel files have a different number of source and target lines")
+        counts["input"] += 1
+        pair = normalize(uz), normalize(kk)
+        if not all(pair):
+            counts["empty"] += 1
+        elif pair[0] in eval_uz or pair[1] in eval_kk:
+            counts["exact_overlap"] += 1
+        elif pair in seen:
+            counts["duplicates"] += 1
+        else:
+            seen.add(pair)
+            if matches(pair[0], eval_uz) or matches(pair[1], eval_kk):
+                counts["near_overlap"] += 1
             else:
-                seen.add(pair)
-                if matches(pair[0], eval_uz) or matches(pair[1], eval_kk):
-                    counts["near_overlap"] += 1
-                else:
-                    filtered.append((uz.strip(), kk.strip()))
+                filtered.append((uz.strip(), kk.strip()))
     counts["eligible"] = len(filtered)
     return filtered, {key: counts[key] for key in ("input", "empty", "exact_overlap", "duplicates",
                                                   "near_overlap", "eligible")}
@@ -67,7 +77,7 @@ def train(args, pairs, output, validation=()):
                               Seq2SeqTrainer, Seq2SeqTrainingArguments, set_seed)
 
     if not torch.cuda.is_available():
-        raise ValueError("this adapter pilot needs a CUDA-capable PyTorch environment")
+        raise ValueError("adapter training needs a CUDA-capable PyTorch environment")
     set_seed(SEED)
     location = str(args.model_dir.resolve()) if args.model_dir else MODEL
     options = {"local_files_only": True} if args.model_dir else {"revision": args.model_revision}
@@ -99,8 +109,8 @@ def train(args, pairs, output, validation=()):
         data_collator=DataCollatorForSeq2Seq(tokenizer, model=model),
         args=Seq2SeqTrainingArguments(
             output_dir=str(output / "selection-checkpoints" if validation else output),
-            max_steps=args.steps, per_device_train_batch_size=1,
-            gradient_accumulation_steps=4, learning_rate=2e-4, seed=SEED,
+            max_steps=args.steps, per_device_train_batch_size=args.batch_size,
+            gradient_accumulation_steps=args.gradient_accumulation_steps, learning_rate=2e-4, seed=SEED,
             fp16=True, gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
             save_strategy="steps" if validation else "no", report_to=[],
             logging_steps=args.eval_steps if validation else 1, dataloader_pin_memory=False, **selection,
@@ -112,7 +122,11 @@ def train(args, pairs, output, validation=()):
     tokenizer.save_pretrained(output)
     metrics = {"train_loss": result.training_loss, "steps_completed": result.global_step,
                "runtime_seconds": round(perf_counter() - started, 4), "gpu": torch.cuda.get_device_name(0),
-               "torch_version": torch.__version__, "trainable_parameters": model.get_nb_trainable_parameters()[0]}
+               "torch_version": torch.__version__, "trainable_parameters": model.get_nb_trainable_parameters()[0],
+               "epoch": trainer.state.epoch,
+               "trainer_runtime_seconds": result.metrics["train_runtime"],
+               "samples_per_second": result.metrics["train_samples_per_second"],
+               "steps_per_second": result.metrics["train_steps_per_second"]}
     if validation:
         metrics["checkpoint_selection"] = {
             "metric": "eval_loss", "best_checkpoint": Path(trainer.state.best_model_checkpoint).name,
@@ -140,11 +154,15 @@ def main():
     parser.add_argument("--model-revision", default=MODEL_REVISION)
     parser.add_argument("--steps", type=int, default=20)
     parser.add_argument("--train-count", type=int, default=512)
+    parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--gradient-accumulation-steps", type=int, default=4)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     try:
-        if not COMMIT.fullmatch(args.model_revision) or min(args.steps, args.train_count) <= 0:
-            raise ValueError("use a resolved model SHA and positive pilot sizes")
+        if not COMMIT.fullmatch(args.model_revision) or min(
+            args.steps, args.train_count, args.batch_size, args.gradient_accumulation_steps
+        ) <= 0:
+            raise ValueError("use a resolved model SHA and positive training sizes")
         output = args.output.resolve()
         if not output.is_relative_to(ROOT / "checkpoints") or output.exists():
             raise ValueError("choose a new directory under the ignored checkpoints/ directory")
@@ -170,15 +188,10 @@ def main():
             COMMIT.fullmatch(rev) for rev in (args.dataset_revision, args.corpus_revision)
         ):
             raise ValueError("genuine training requires both commit SHAs, parallel files and a rights citation")
-        from rapidfuzz import fuzz, process
-
         dev, _ = align(args.data_dir, "dev")
         heldout, audit = align(args.data_dir, "devtest")
         frozen_hash = verify_manifest(MANIFEST, heldout, audit, args.dataset_revision)
         frozen_commit = require_committed_manifest(MANIFEST)
-
-        def has_near_match(text, references):
-            return process.extractOne(text, references, scorer=fuzz.ratio, score_cutoff=NEAR_THRESHOLD) is not None
 
         eligible, counts = filter_corpus(args.uzbek, args.kazakh, dev + heldout, has_near_match)
         validation = []
@@ -210,8 +223,9 @@ def main():
                 for lang, path in ((UZBEK, args.uzbek), (KAZAKH, args.kazakh))},
             "filter": "Normalized exact and RapidFuzz ratio on either language against dev and devtest",
             "near_threshold": NEAR_THRESHOLD, "filter_counts": counts, "train_count": len(pairs),
-            "seed": SEED, "max_length": 128, "requested_steps": args.steps, "batch_size": 1,
-            "gradient_accumulation_steps": 4, "learning_rate": 2e-4, "precision": "fp16",
+            "seed": SEED, "max_length": 128, "requested_steps": args.steps, "batch_size": args.batch_size,
+            "gradient_accumulation_steps": args.gradient_accumulation_steps,
+            "learning_rate": 2e-4, "precision": "fp16",
             "lora": {"rank": 8, "alpha": 16, "dropout": 0.05, "target_modules": ["q_proj", "v_proj"]},
             **metrics,
         }
