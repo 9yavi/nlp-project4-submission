@@ -1,0 +1,15 @@
+{
+  "purpose": "M4 route trace and fact-preservation handoff",
+  "owner": "M4",
+  "direction": "uzn_Latn → kaz_Cyrl",
+  "source_records": "tests/fixtures/translations.jsonl",
+  "source_sha256": "9d991a72d6025bdbcd05b1a7e9e18dc1e821bc9807bd8db87e6743ca5cc309c5",
+  "manifest": null,
+  "analysis": "results/04-errors/analysis.json",
+  "cases": "results/04-errors/cases.jsonl",
+  "requirements": [
+    "Preserve stable IDs and source/candidate/reference text.",
+    "Do not replace fact-loss counts with automatic model-quality claims.",
+    "Review representative cases with bilingual annotators."
+  ]
+}

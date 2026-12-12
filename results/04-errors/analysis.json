@@ -1,0 +1,286 @@
+{
+  "direction": "uzn_Latn → kaz_Cyrl",
+  "sentence_pairs": 2,
+  "fact_preservation": {
+    "direct": {
+      "source_facts": 5,
+      "preserved_facts": 2,
+      "preservation_rate": 0.4
+    },
+    "pivot": {
+      "source_facts": 5,
+      "preserved_facts": 2,
+      "preservation_rate": 0.4
+    },
+    "english_intermediate": {
+      "source_facts": 5,
+      "preserved_facts": 3,
+      "preservation_rate": 0.6
+    }
+  },
+  "classifications": {
+    "matched_fact_loss": 2
+  },
+  "representative_cases": [
+    {
+      "id": "fixture-01",
+      "direction": "uzn_Latn → kaz_Cyrl",
+      "source": "Poyezd soat 9 da ketadi.",
+      "reference": "Пойыз сағат 9-да жүреді.",
+      "direct": "Пойыз сағат 9-да жүреді.",
+      "pivot_en": "The train leaves at 9.",
+      "pivot": "Пойыз сағат 9-да кетеді.",
+      "facts_graph": {
+        "id": "fixture-01",
+        "nodes": [
+          {
+            "id": "time:9da",
+            "type": "time",
+            "value": "9 da",
+            "normalized": "9da"
+          },
+          {
+            "id": "number:9",
+            "type": "number",
+            "value": "9",
+            "normalized": "9"
+          },
+          {
+            "id": "name:poyezd",
+            "type": "name",
+            "value": "Poyezd",
+            "normalized": "poyezd"
+          },
+          {
+            "id": "name:poyyz",
+            "type": "name",
+            "value": "Пойыз",
+            "normalized": "poyyz"
+          }
+        ],
+        "edges": [
+          {
+            "subject": "source",
+            "predicate": "mentions",
+            "object": "time:9da"
+          },
+          {
+            "subject": "source",
+            "predicate": "mentions",
+            "object": "number:9"
+          },
+          {
+            "subject": "source",
+            "predicate": "mentions",
+            "object": "name:poyezd"
+          },
+          {
+            "subject": "reference",
+            "predicate": "mentions",
+            "object": "number:9"
+          },
+          {
+            "subject": "reference",
+            "predicate": "mentions",
+            "object": "name:poyyz"
+          },
+          {
+            "subject": "direct",
+            "predicate": "mentions",
+            "object": "number:9"
+          },
+          {
+            "subject": "direct",
+            "predicate": "mentions",
+            "object": "name:poyyz"
+          },
+          {
+            "subject": "pivot_en",
+            "predicate": "mentions",
+            "object": "number:9"
+          },
+          {
+            "subject": "pivot",
+            "predicate": "mentions",
+            "object": "number:9"
+          },
+          {
+            "subject": "pivot",
+            "predicate": "mentions",
+            "object": "name:poyyz"
+          }
+        ]
+      },
+      "fact_preservation": {
+        "direct": {
+          "source_facts": 3,
+          "candidate_facts": 2,
+          "preserved_fact_ids": [
+            "number:9"
+          ],
+          "lost_fact_ids": [
+            "name:poyezd",
+            "time:9da"
+          ],
+          "preservation_rate": 0.333333
+        },
+        "pivot": {
+          "source_facts": 3,
+          "candidate_facts": 2,
+          "preserved_fact_ids": [
+            "number:9"
+          ],
+          "lost_fact_ids": [
+            "name:poyezd",
+            "time:9da"
+          ],
+          "preservation_rate": 0.333333
+        },
+        "english_intermediate": {
+          "source_facts": 3,
+          "candidate_facts": 1,
+          "preserved_fact_ids": [
+            "number:9"
+          ],
+          "lost_fact_ids": [
+            "name:poyezd",
+            "time:9da"
+          ],
+          "preservation_rate": 0.333333
+        },
+        "reference": {
+          "source_facts": 3,
+          "candidate_facts": 2,
+          "preserved_fact_ids": [
+            "number:9"
+          ],
+          "lost_fact_ids": [
+            "name:poyezd",
+            "time:9da"
+          ],
+          "preservation_rate": 0.333333
+        }
+      },
+      "classification": "matched_fact_loss",
+      "direct_only_lost_fact_ids": [],
+      "pivot_only_lost_fact_ids": []
+    },
+    {
+      "id": "fixture-02",
+      "direction": "uzn_Latn → kaz_Cyrl",
+      "source": "Dilnoza ikki chipta oldi.",
+      "reference": "Дилноза екі билет алды.",
+      "direct": "Дилноза екі билет алды.",
+      "pivot_en": "Dilnoza bought two tickets.",
+      "pivot": "Дилноза екі билет сатып алды.",
+      "facts_graph": {
+        "id": "fixture-02",
+        "nodes": [
+          {
+            "id": "number:2",
+            "type": "number",
+            "value": "ikki",
+            "normalized": "2"
+          },
+          {
+            "id": "name:dilnoza",
+            "type": "name",
+            "value": "Dilnoza",
+            "normalized": "dilnoza"
+          }
+        ],
+        "edges": [
+          {
+            "subject": "source",
+            "predicate": "mentions",
+            "object": "number:2"
+          },
+          {
+            "subject": "source",
+            "predicate": "mentions",
+            "object": "name:dilnoza"
+          },
+          {
+            "subject": "reference",
+            "predicate": "mentions",
+            "object": "name:dilnoza"
+          },
+          {
+            "subject": "direct",
+            "predicate": "mentions",
+            "object": "name:dilnoza"
+          },
+          {
+            "subject": "pivot_en",
+            "predicate": "mentions",
+            "object": "number:2"
+          },
+          {
+            "subject": "pivot_en",
+            "predicate": "mentions",
+            "object": "name:dilnoza"
+          },
+          {
+            "subject": "pivot",
+            "predicate": "mentions",
+            "object": "name:dilnoza"
+          }
+        ]
+      },
+      "fact_preservation": {
+        "direct": {
+          "source_facts": 2,
+          "candidate_facts": 1,
+          "preserved_fact_ids": [
+            "name:dilnoza"
+          ],
+          "lost_fact_ids": [
+            "number:2"
+          ],
+          "preservation_rate": 0.5
+        },
+        "pivot": {
+          "source_facts": 2,
+          "candidate_facts": 1,
+          "preserved_fact_ids": [
+            "name:dilnoza"
+          ],
+          "lost_fact_ids": [
+            "number:2"
+          ],
+          "preservation_rate": 0.5
+        },
+        "english_intermediate": {
+          "source_facts": 2,
+          "candidate_facts": 2,
+          "preserved_fact_ids": [
+            "name:dilnoza",
+            "number:2"
+          ],
+          "lost_fact_ids": [],
+          "preservation_rate": 1.0
+        },
+        "reference": {
+          "source_facts": 2,
+          "candidate_facts": 1,
+          "preserved_fact_ids": [
+            "name:dilnoza"
+          ],
+          "lost_fact_ids": [
+            "number:2"
+          ],
+          "preservation_rate": 0.5
+        }
+      },
+      "classification": "matched_fact_loss",
+      "direct_only_lost_fact_ids": [],
+      "pivot_only_lost_fact_ids": []
+    }
+  ],
+  "source_sha256": "9d991a72d6025bdbcd05b1a7e9e18dc1e821bc9807bd8db87e6743ca5cc309c5",
+  "method": {
+    "facts": "De-duplicated normalized numbers, time expressions and title-cased names.",
+    "preservation": "Exact normalized fact-ID overlap between source and candidate.",
+    "limitations": "Coverage is heuristic, not complete semantic fact extraction."
+  }
+}
