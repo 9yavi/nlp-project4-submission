@@ -74,6 +74,8 @@ The submission starter check passed. The Task 02 checkout passed 13 unit tests. 
 
 ## Adapter
 
+The [bidirectional comparison](bidirectional-comparison.md) evaluates Separate and Shared LoRA on the same 1,012 frozen IDs in each direction. See the [aggregate evidence](bidirectional-comparison.json) for paired intervals and reproducibility metadata.
+
 The [13,485-pair comparison](adaptation-comparison.md) evaluates LoRA and the last two decoder blocks on the same training data and all 1,012 frozen forward IDs. Its [aggregate evidence](adaptation-comparison.json) includes paired intervals and checkpoint verification.
 
 The December update and aggregate evidence are recorded in the [expanded LoRA report](expanded-training.md).

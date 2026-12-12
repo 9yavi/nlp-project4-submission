@@ -96,6 +96,19 @@ def verify_adaptation_weights(directory, metadata, method, filename):
     return measured
 
 
+def verify_adaptation_direction(metadata, direction, source_lang, target_lang):
+    coverage = metadata.get("direction_coverage")
+    if coverage is None:
+        if (direction, metadata.get("source_lang", UZBEK), metadata.get("target_lang", KAZAKH)) != (
+            "forward", source_lang, target_lang
+        ):
+            raise ValueError("legacy adaptation evidence supports the documented forward direction")
+        return
+    settings = coverage.get(direction, {})
+    if (settings.get("source_lang"), settings.get("target_lang")) != (source_lang, target_lang):
+        raise ValueError(f"checkpoint was not trained for the {direction} language tags")
+
+
 def load_translator(args, source_lang, target_lang):
     import torch
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, set_seed
@@ -142,7 +155,7 @@ def main():
     parser.add_argument("--split", choices=("dev", "devtest"), default="dev")
     parser.add_argument("--limit", type=int, default=10, help="Use 0 for the full split")
     parser.add_argument("--direction", choices=("reverse", "forward"), default="reverse")
-    parser.add_argument("--direct-only", action="store_true", help="Forward adapter comparison only")
+    parser.add_argument("--direct-only", action="store_true", help="Generate the selected direction's Direct route")
     parser.add_argument("--model-dir", type=Path)
     parser.add_argument("--model-revision", default=MODEL_REVISION)
     adaptation = parser.add_mutually_exclusive_group()
@@ -159,10 +172,12 @@ def main():
             raise ValueError("batch size must be positive")
         if args.limit < 0 or (args.split == "devtest" and args.limit):
             raise ValueError("devtest must use the entire frozen set (--limit 0)")
-        if (args.direction == "forward") != args.direct_only:
-            raise ValueError("use forward and --direct-only together for the adapter comparison")
+        if args.direction == "forward" and not args.direct_only:
+            raise ValueError("the forward mode uses --direct-only")
         if (args.adapter or args.partial) and not args.direct_only:
-            raise ValueError("adapted checkpoints require the forward Direct route")
+            raise ValueError("adapted checkpoints require --direct-only")
+        if args.partial and args.direction != "forward":
+            raise ValueError("the partial fine-tuning checkpoint uses the forward direction")
         output = args.output.resolve()
         if not output.is_relative_to(ROOT / "runs") or output.suffix != ".jsonl":
             raise ValueError("write local JSONL only within the ignored runs/ directory")
@@ -174,11 +189,16 @@ def main():
         if args.split == "devtest":
             manifest_hash = verify_manifest(MANIFEST, rows, audit, args.dataset_revision)
             manifest_commit = require_committed_manifest(MANIFEST)
+        source_lang, target_lang = UZBEK, KAZAKH
+        if args.direction == "reverse":
+            source_lang, target_lang = target_lang, source_lang
+            rows = [(identifier, kk, uz) for identifier, uz, kk in rows]
         adaptation_settings = {}
         if args.adapter or args.partial:
             checkpoint = args.adapter or args.partial
             metadata = verify_adapter(checkpoint, args.model_revision, args.dataset_revision, manifest_hash,
                                       manifest_commit)
+            verify_adaptation_direction(metadata, args.direction, source_lang, target_lang)
             if args.partial:
                 from src.reverse.partial import WEIGHTS
 
@@ -187,12 +207,10 @@ def main():
             elif "method" in metadata:
                 weight_hash = verify_adaptation_weights(checkpoint, metadata, "lora", "adapter_model.safetensors")
                 adaptation_settings = {"adaptation_method": "lora", "adaptation_checkpoint_sha256": weight_hash}
+            if "training_direction" in metadata:
+                adaptation_settings["adaptation_training_direction"] = metadata["training_direction"]
         if args.limit:
             rows = rows[:args.limit]
-        source_lang, target_lang = UZBEK, KAZAKH
-        if args.direction == "reverse":
-            source_lang, target_lang = target_lang, source_lang
-            rows = [(identifier, kk, uz) for identifier, uz, kk in rows]
         start = perf_counter()
         translate, torch_version = load_translator(args, source_lang, target_lang)
         model_load_seconds = perf_counter() - start
