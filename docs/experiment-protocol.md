@@ -19,4 +19,11 @@ For Northern Uzbek (`uzn_Latn`) to Kazakh (`kaz_Cyrl`), how does translating dir
 
 ## Inputs, outputs and status
 
-A translation record contains the stable ID, source, target reference, direct output, English intermediate and pivot output. Use the same IDs in metrics and review artifacts. Keep restricted data, weights and credentials outside Git. The [submission guide](../SUBMISSION.md) tracks which outputs exist and how to verify them. Held-out selection and the final judge sample are pending until their records are committed.
+A translation record contains the stable ID, source, target reference, direct output, English intermediate and pivot output. Use the same IDs in metrics and review artifacts. Keep restricted data, weights and credentials outside Git. The [submission guide](../SUBMISSION.md) tracks which outputs exist and how to verify them. The [full manifest](../results/02-data/frozen-devtest.json) and [matched subset](../results/02-data/expanded-devtest.json) were frozen in `93c653e`. Judge sampling and calibration are separate steps.
+
+## Run and review records
+
+- For each run record direction, split, IDs, checkpoint and dataset revisions, tags, forced target, decoding settings, seed, date, output hashes and the authorized location of the source, reference, candidates and intermediate.
+- For each judgment keep a private record of direction, ID, source facts, prompt version, all three votes, hidden mappings, decoded choices, critical spans, independent human label and resolution. Preserve the original votes before resolving disagreements.
+- For each direction report the decided fraction and review count alongside kappa on matched decisions. Count ties as decisions and reviews as abstentions. Explain exclusions and any undefined kappa. Include a success and a failure with a short gloss and evidence of the affected fact where sharing is permitted.
+- For adaptation, compare against unadapted forward Direct on the same 1,012 IDs. Use validation loss for checkpoint selection. Record the training corpus separately from FLORES+ and disclose previous test comparisons.

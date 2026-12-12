@@ -6,13 +6,19 @@ Team Wolves compares direct Northern Uzbek → Kazakh translation with the same 
 
 | Material | Location | Status |
 | --- | --- | --- |
-| Translation pipeline and setup | `src/translate.py`, `README.md` | Development run verified on ten items |
-| Offline fixture and tests | `tests/` | Ready; the fixture is synthetic |
-| Held-out IDs and dataset revision | `results/02-data/frozen-devtest.json` | Pending |
-| Corpus scores and translation run provenance | `results/01-forward/` | Pending |
-| Three-round judging and bilingual calibration | `results/03-judging/` | Pending |
-| Error cases and analysis | `results/04-errors/` | Pending |
+| Translation pipeline | [Setup and commands](README.md) | Both baseline directions completed |
+| Offline fixture and tests | `tests/` | Synthetic checks only |
+| Held-out IDs and dataset revision | [Full manifest](results/02-data/frozen-devtest.json) and [subset](results/02-data/expanded-devtest.json) | Frozen in `93c653e` before evaluation |
+| Forward metrics and run settings | [Forward](results/01-forward/README.md) | 1,012 baseline pairs and 100 matched examples |
+| Reverse metrics and run settings | [Reverse](results/02-reverse/README.md) | 1,012 baseline pairs and 100 matched examples |
+| Forward tagged adapter | [Report](results/02-reverse/expanded-training.md) and [aggregate evidence](results/02-reverse/expanded-training.json) | 5,000 Wikimedia training pairs, 250 validation, 1,012 test |
+| Further adaptation | `results/02-reverse/` | Planned comparison on 13,485 pairs |
+| Three-round judging and bilingual calibration | `results/03-judging/` | Pending per-direction judgments, coverage, kappa and disagreements |
+| Error cases and analysis | `results/04-errors/` | Pending traceable success and failure examples |
 | Final report and presentation | `results/final/report.md`, `presentation/` | Pending |
+| Final evidence index | `results/final/manifest.json` | Pending the remaining artifacts |
+
+The full baseline and trained adapter summaries are available. The final package still needs the outstanding evidence above. Keep the held-out translations and the blind A/B key private.
 
 ## Verify a clean clone
 
@@ -27,7 +33,7 @@ These checks work without GPU access or credentials. For model inference and dat
 
 ## Final handoff
 
-Update the status table and contribution links as materials land. At submission time include `results/final/manifest.json`, a JSON object with these keys and paths relative to the repository root:
+Reconcile the status table, authorship links and run records with the actual submitted artifacts. Report the original route comparison separately from adaptation and from the matched 100-item experiments. At submission time include `results/final/manifest.json`, a JSON object with these keys and paths relative to the repository root:
 
 | Key | File it identifies |
 | --- | --- |
