@@ -1,13 +1,31 @@
 {
-  "evidence_status": "blocked_missing_authorized_input",
+  "evidence_status": "verified_and_analyzed",
   "direction": "kaz_Cyrl → uzn_Latn",
   "expected_jsonl": "runs/reverse/nllb-devtest-1012.jsonl",
   "expected_settings": "runs/reverse/nllb-devtest-1012.settings.json",
   "expected_jsonl_sha256": "af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a",
   "expected_rows": 1012,
   "expected_manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
-  "blocker": "No authorized reverse paired output or settings sidecar was present in either local repository or the available local handoff locations.",
-  "owner": "M2 / Abdulrahman",
-  "next_action": "Share both original NLLB reverse files privately with M4; then verify the JSONL hash, sidecar, all six fields, empty counts, unique frozen ID order, and source/reference swaps before analysis.",
-  "prohibited_substitute": "Do not synthesize reverse predictions from forward translations."
+  "settings_sha256": "970f41ae0a17023dea8deb3be635c9959e260b9536543a255d291e8786ea38ed",
+  "verification_report": "User-provided M2 handoff verification.txt",
+  "verification_report_status": "PASS",
+  "checks_completed": [
+    "Expected JSONL SHA-256 verified",
+    "Settings SHA-256 recorded",
+    "1,012 unique nonblank string IDs match frozen order",
+    "All six fields are strings; source/reference and all outputs are nonempty",
+    "Run settings match the pinned original NLLB baseline and frozen manifest",
+    "Reverse source/reference exactly swap the forward source/reference by ID",
+    "Safe analysis exported; no full text committed"
+  ],
+  "empty_outputs": {
+    "source": 0,
+    "reference": 0,
+    "direct": 0,
+    "pivot_en": 0,
+    "pivot": 0
+  },
+  "analysis": "results/04-errors/reverse/analysis.json",
+  "cases": "results/04-errors/reverse/cases.jsonl",
+  "review_status": "Bilingual review and M3 reconciliation pending."
 }

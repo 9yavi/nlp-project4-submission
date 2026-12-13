@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "extractor_version": 3,
+  "evidence_status": "held_out",
+  "direction": "kaz_Cyrl → uzn_Latn",
+  "sentence_pairs": 1012,
+  "input_sha256": "af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a",
+  "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+  "settings_sha256": "970f41ae0a17023dea8deb3be635c9959e260b9536543a255d291e8786ea38ed",
+  "fact_preservation": {
+    "direct": {
+      "detected_source_facts": 2303,
+      "preserved_detected_facts": 726,
+      "heuristic_overlap": 0.315241,
+      "script_counts": {
+        "latin_only": 1011,
+        "cyrillic_only": 0,
+        "mixed": 1,
+        "other": 0,
+        "empty": 0
+      }
+    },
+    "english_intermediate": {
+      "detected_source_facts": 2303,
+      "preserved_detected_facts": 549,
+      "heuristic_overlap": 0.238385,
+      "script_counts": {
+        "latin_only": 1012,
+        "cyrillic_only": 0,
+        "mixed": 0,
+        "other": 0,
+        "empty": 0
+      }
+    },
+    "pivot": {
+      "detected_source_facts": 2303,
+      "preserved_detected_facts": 617,
+      "heuristic_overlap": 0.267911,
+      "script_counts": {
+        "latin_only": 1012,
+        "cyrillic_only": 0,
+        "mixed": 0,
+        "other": 0,
+        "empty": 0
+      }
+    },
+    "reference": {
+      "detected_source_facts": 2303,
+      "preserved_detected_facts": 727,
+      "heuristic_overlap": 0.315675,
+      "script_counts": {
+        "latin_only": 1012,
+        "cyrillic_only": 0,
+        "mixed": 0,
+        "other": 0,
+        "empty": 0
+      }
+    }
+  },
+  "classifications": {
+    "different_fact_loss": 8,
+    "direct_preserved_more": 131,
+    "matched_fact_loss": 794,
+    "no_detected_fact_loss": 43,
+    "pivot_preserved_more": 36
+  },
+  "method": {
+    "facts": "Normalized Arabic numerals, selected Uzbek/English/Kazakh number words, time expressions and title-cased spans.",
+    "preservation": "Exact normalized source/candidate fact-ID overlap.",
+    "limitations": "Heuristic overlap is not semantic fact accuracy. It misses relations, morphology and variant spellings; reference overlap is a diagnostic baseline, not a quality ceiling."
+  },
+  "candidate_selection": "Top case_limit by combined direct+pivot detected fact-loss count, then direct loss count, then descending ID; selected IDs are for review only."
+}

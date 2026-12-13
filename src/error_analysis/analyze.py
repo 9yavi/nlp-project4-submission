@@ -32,7 +32,7 @@ FIELDS = ("id", "source", "reference", "direct", "pivot_en", "pivot")
 NUMBER_RE = re.compile(
     r"(?<![\w])(?:[-+]?(?:\d+(?:[.,]\d+)*|\d+[.,]\d+)|"
     r"\b(?:bir|ikki|uch|tort|to'rt|bes[h]?|olti|yetti|sakkiz|to'qqiz|o'n|"
-    r"eki|екі|бір|үш|төрт|бес|алты|жеті|сегіз|тоғыз|он|"
+    r"eki|екі|бір|бірі|үш|төрт|бес|алты|жеті|сегіз|тоғыз|он|"
     r"one|two|three|four|five|six|seven|eight|nine|ten)\b)",
     re.IGNORECASE,
 )
@@ -417,7 +417,7 @@ def _ensure_private_directory(path: Path) -> Path:
     team_repo = ROOT.parent / "nlp-project4-mt"
     if team_repo.exists():
         roots.append(team_repo.resolve())
-    if any((ancestor / ".git").exists() for ancestor in absolute.parents):
+    if any((ancestor / ".git").exists() for ancestor in (absolute, *absolute.parents)):
         raise ValueError(
             "private traces must be outside both repository checkouts and all Git checkouts"
         )
@@ -498,18 +498,23 @@ def _safe_summary(
             len(item["fact_preservation"][route]["preserved_fact_ids"])
             for item in analyzed
         )
+        observed_scripts = Counter(
+            _script_category(
+                record["pivot_en"] if route == "english_intermediate" else record[route]
+            )
+            for record in records
+        )
+        script_counts = {
+            category: observed_scripts[category]
+            for category in ("latin_only", "cyrillic_only", "mixed", "other", "empty")
+        }
         routes[route] = {
             "detected_source_facts": source_facts,
             "preserved_detected_facts": preserved,
             "heuristic_overlap": (
                 round(preserved / source_facts, 6) if source_facts else None
             ),
-            "empty_outputs": sum(
-                not record[
-                    "pivot_en" if route == "english_intermediate" else route
-                ].strip()
-                for record in records
-            ),
+            "script_counts": script_counts,
         }
     classes = Counter(item["classification"] for item in analyzed)
     ranked = sorted(
@@ -538,7 +543,7 @@ def _safe_summary(
     ]
     summary = {
         "schema_version": 1,
-        "extractor_version": 2,
+        "extractor_version": 3,
         "evidence_status": "held_out" if manifest_digest else "fixture_or_development",
         "direction": direction,
         "sentence_pairs": len(records),
@@ -565,6 +570,28 @@ def _safe_summary(
         ),
     }
     return summary, safe_candidates
+
+
+def _script_category(text: str) -> str:
+    if not text.strip():
+        return "empty"
+    has_latin = False
+    has_cyrillic = False
+    has_other = False
+    for character in text:
+        if not unicodedata.category(character).startswith("L"):
+            continue
+        name = unicodedata.name(character, "")
+        has_latin |= "LATIN" in name
+        has_cyrillic |= "CYRILLIC" in name
+        has_other |= "LATIN" not in name and "CYRILLIC" not in name
+    if has_latin and has_cyrillic:
+        return "mixed"
+    if has_latin:
+        return "latin_only"
+    if has_cyrillic:
+        return "cyrillic_only"
+    return "other"
 
 
 def main() -> None:

@@ -11,9 +11,13 @@
   },
   "reverse": {
     "direction": "kaz_Cyrl → uzn_Latn",
-    "status": "blocked_missing_authorized_input",
+    "status": "verified_and_analyzed",
+    "input_sha256": "af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a",
+    "settings_sha256": "970f41ae0a17023dea8deb3be635c9959e260b9536543a255d291e8786ea38ed",
+    "analysis": "results/04-errors/reverse/analysis.json",
+    "cases": "results/04-errors/reverse/cases.jsonl",
     "details": "results/04-errors/reverse/status.json",
-    "owner_next_action": "M2 / Abdulrahman to privately share original 1,012-row NLLB JSONL and settings sidecar."
+    "validation": "1,012 unique IDs in frozen order; exact source/reference swap to verified forward run; all six fields and settings/hash verified; no empty fields."
   },
   "m3_reconciliation": {
     "status": "pending",

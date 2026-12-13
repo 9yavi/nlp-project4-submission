@@ -13,6 +13,7 @@ from src.error_analysis.analyze import (
     MODEL_REVISION,
     ROOT,
     _ensure_private_directory,
+    _script_category,
     _safe_summary,
     _validate_run_metadata,
     _write_text,
@@ -96,6 +97,7 @@ class ErrorAnalysisTest(unittest.TestCase):
         samples = (
             ("Dilnoza ikki chipta 08:30 da.", "number:2", "time:08:30", "name:dilnoza"),
             ("Айжан екі билет алды 08:30-де.", "number:2", "time:08:30", "name:ayjan"),
+            ("Бірі 6 шілдеде жіберілді.", "number:1", "number:6"),
             ("Aida bought two tickets at 08:30.", "number:2", "time:08:30", "name:aida"),
             ("Ali o'n daqiqadan so'ng keldi.", "number:10", "name:ali"),
         )
@@ -106,6 +108,18 @@ class ErrorAnalysisTest(unittest.TestCase):
                 self.assertIn(number, ids)
                 for fact_id in other_facts:
                     self.assertIn(fact_id, ids)
+
+    def test_script_categories_cover_latin_cyrillic_mixed_other_and_empty(self):
+        examples = {
+            "latin_only": "Uzbek Latin",
+            "cyrillic_only": "Қазақша",
+            "mixed": "English Қазақша",
+            "other": "中文",
+            "empty": "   ",
+        }
+        for expected, text in examples.items():
+            with self.subTest(expected=expected):
+                self.assertEqual(_script_category(text), expected)
 
     def test_read_records_requires_all_fields_and_retains_empty_candidates(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -119,7 +133,7 @@ class ErrorAnalysisTest(unittest.TestCase):
                 records, "uzn_Latn → kaz_Cyrl", "a" * 64, None, None, 5
             )
             self.assertEqual(
-                summary["fact_preservation"]["direct"]["empty_outputs"], 1
+                summary["fact_preservation"]["direct"]["script_counts"]["empty"], 1
             )
 
             del row["pivot_en"]
@@ -161,7 +175,10 @@ class ErrorAnalysisTest(unittest.TestCase):
         )
         encoded = json.dumps({"summary": summary, "candidates": candidates})
         self.assertNotIn(marker, encoded)
-        self.assertEqual(summary["fact_preservation"]["direct"]["empty_outputs"], 0)
+        self.assertEqual(
+            summary["fact_preservation"]["direct"]["script_counts"]["latin_only"],
+            1,
+        )
 
     def test_settings_validate_ids_manifest_direction_and_output_hash(self):
         source_lang, target_lang = DIRECTIONS["uzn_Latn → kaz_Cyrl"]

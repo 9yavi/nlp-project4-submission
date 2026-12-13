@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "extractor_version": 2,
+  "extractor_version": 3,
   "evidence_status": "held_out",
   "direction": "uzn_Latn → kaz_Cyrl",
   "sentence_pairs": 1012,
@@ -10,27 +10,51 @@
   "fact_preservation": {
     "direct": {
       "detected_source_facts": 2338,
-      "preserved_detected_facts": 770,
-      "heuristic_overlap": 0.329341,
-      "empty_outputs": 0
+      "preserved_detected_facts": 772,
+      "heuristic_overlap": 0.330197,
+      "script_counts": {
+        "latin_only": 0,
+        "cyrillic_only": 911,
+        "mixed": 101,
+        "other": 0,
+        "empty": 0
+      }
     },
     "english_intermediate": {
       "detected_source_facts": 2338,
       "preserved_detected_facts": 548,
       "heuristic_overlap": 0.234388,
-      "empty_outputs": 0
+      "script_counts": {
+        "latin_only": 1012,
+        "cyrillic_only": 0,
+        "mixed": 0,
+        "other": 0,
+        "empty": 0
+      }
     },
     "pivot": {
       "detected_source_facts": 2338,
-      "preserved_detected_facts": 676,
-      "heuristic_overlap": 0.289136,
-      "empty_outputs": 0
+      "preserved_detected_facts": 677,
+      "heuristic_overlap": 0.289564,
+      "script_counts": {
+        "latin_only": 0,
+        "cyrillic_only": 920,
+        "mixed": 92,
+        "other": 0,
+        "empty": 0
+      }
     },
     "reference": {
       "detected_source_facts": 2338,
-      "preserved_detected_facts": 726,
-      "heuristic_overlap": 0.310522,
-      "empty_outputs": 0
+      "preserved_detected_facts": 727,
+      "heuristic_overlap": 0.31095,
+      "script_counts": {
+        "latin_only": 1,
+        "cyrillic_only": 904,
+        "mixed": 107,
+        "other": 0,
+        "empty": 0
+      }
     }
   },
   "classifications": {

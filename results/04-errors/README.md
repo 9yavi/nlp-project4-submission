@@ -45,10 +45,11 @@ when supplied it must be explicit,
 outside both repository checkouts, and contain no symlinked path components.
 Raw detail is written only there. Safe aggregate output must remain within this
 submission checkout; symlinked output components/files are rejected. The
-included forward run used the first command with output in `results/04-errors`;
-the private traces are not committed.
+included forward and reverse runs used these commands with outputs in
+`results/04-errors/` and `results/04-errors/reverse/`; private traces are not
+committed.
 
-## Forward held-out evidence
+## Held-out evidence provenance
 
 Provenance: M1 encrypted archive SHA-256
 `a21c46910b7ed2bd2153dd3392be88753e7ec5e74da95dafd40afe5d38bc8e69`; extracted
@@ -65,15 +66,17 @@ The run used `facebook/nllb-200-distilled-600M` revision
 `286d1e920e5ad8cf3a5bbbb5baac111d13d082de`, seed 42, four beams, 128 maximum
 new tokens, deterministic decoding, CPU float32 and batch size 8.
 
-| Route/text | Current extractor v2: overlap with source facts |
+## Forward held-out evidence
+
+| Route/text | Current extractor v3: overlap with source facts |
 | --- | ---: |
-| Direct | 770 / 2,338 (32.9341%) |
+| Direct | 772 / 2,338 (33.0197%) |
 | English intermediate | 548 / 2,338 (23.4388%) |
-| Pivot | 676 / 2,338 (28.9136%) |
-| Human reference | 726 / 2,338 (31.0522%) |
+| Pivot | 677 / 2,338 (28.9564%) |
+| Human reference | 727 / 2,338 (31.0950%) |
 
 These are heuristic overlaps, **not translation or fact-preservation accuracy**.
-The reference itself overlaps only 30.45% under v2, so the extraction plainly
+The reference itself overlaps only 31.10% under v3, so the extraction plainly
 misses valid correspondences. It counts normalized numbers, selected Uzbek,
 English and Kazakh number words, clock forms, and title-cased spans. It misses
 relations, morphology and many spellings; exact normalization can also miss or
@@ -87,13 +90,17 @@ lowercase/non-title-cased names.
 The earlier implementation did not recognize Kazakh Cyrillic number words and
 did not canonicalize Uzbek apostrophe spellings for “nine” and “ten”. Under that
 v1 extractor, the regression totals were Direct 651, English 546, Pivot 562 and
-Reference 613, each out of 2,338. V2 adds a small Kazakh number-word map and
-normalizes those Uzbek apostrophe variants. Reprocessing the identical input
-changed preserved counts by +119 Direct, +2 English, +114 Pivot and +113
-Reference; source-fact denominators stayed 2,338. This is a method change, not
-new translation evidence. The checked-in `analysis.json` is v2. Do not compare
-v1/v2 totals as if the metric were unchanged, and do not report either as
-semantic accuracy or corpus error frequency.
+Reference 613, each out of 2,338. V2 added selected Kazakh Cyrillic number
+words. V3 canonicalizes Uzbek apostrophe spellings for “nine” and “ten” and
+recognizes the Kazakh form `бірі`. V1→v2 changed preserved counts by +110
+Direct, +0 English, +105 Pivot and +99 Reference. V2→v3 changed forward counts
+by +11 Direct, +2 English, +10 Pivot and +15 Reference, with the denominator
+unchanged. Reverse source-fact denominator changed from 2,290 to 2,303; the
+preserved-count changes were +2 Direct, +13 English, +2 Pivot and +1 Reference.
+This is a method change, not new translation evidence. The checked-in analysis
+files use v3. Do not compare extractor versions as if the metric were
+unchanged, and do not report any version as semantic accuracy or corpus error
+frequency.
 
 ## Forward case traces (bilingual review pending)
 
@@ -120,36 +127,60 @@ review. These examples do not establish prevalence. Potential role, negation,
 script and morphology errors need separate bilingual annotation; the heuristic
 is not used to label them.
 
-## Reverse direction: blocked
+## Reverse held-out evidence
 
-No authorized reverse output or settings sidecar was present in the submission
-or team repository or the inspected local handoff locations. The required
-artifacts are:
+M2 provided the original reverse direct and English-pivot baseline through the
+authorized handoff. Input JSONL SHA-256:
+`af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a`; settings
+SHA-256 `970f41ae0a17023dea8deb3be635c9959e260b9536543a255d291e8786ea38ed`;
+manifest SHA-256
+`f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91`. The
+user-supplied verification report passed; the analyzer independently checked
+all six fields, exact 1,012 frozen IDs, reverse language tags, settings/output
+hash, and exact forward source/reference swap. There are zero duplicate IDs
+and zero empty values in source, reference, direct, English intermediate, or
+pivot.
 
-- `runs/reverse/nllb-devtest-1012.jsonl`, SHA-256
-  `af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a`
-- `runs/reverse/nllb-devtest-1012.settings.json`
+Run settings match the forward model, dataset revision, seed 42, four beams,
+128 maximum new tokens and deterministic decoding; M2 ran float32 on GPU. The
+original run timestamp is 2026-12-10T18:07:47Z.
 
-Owner: M2 / Abdulrahman. Next action: share both files privately with M4.
-Then validate all six fields, the exact 1,012 frozen IDs and order, unique IDs,
-source/reference swaps, the reverse language tags, empty outputs and matching
-settings before running the command above. The status is recorded in
-[`reverse/status.json`](reverse/status.json); forward outputs are not used to
-simulate reverse predictions.
+| Route/text | Extractor v3 overlap with source facts |
+| --- | ---: |
+| Direct | 726 / 2,303 (31.5241%) |
+| English intermediate | 549 / 2,303 (23.8385%) |
+| Pivot | 617 / 2,303 (26.7911%) |
+| Human reference | 727 / 2,303 (31.5675%) |
 
-If M2 needs to regenerate the original baseline, the repository runner is:
+These are heuristic overlaps, not accuracy estimates. V2→v3 recognizes a
+Kazakh number-word form, increasing detected source facts by 13 and changing
+route counts as described above. All four route totals are recorded in
+`reverse/analysis.json`. Reverse script
+diagnostics from the safe summary:
 
-```sh
-REV=286d1e920e5ad8cf3a5bbbb5baac111d13d082de
-python3 -m src.reverse.run --data-dir "$FLORES_EXPORTS" \
-  --dataset-revision "$REV" --split devtest --limit 0 \
-  --batch-size 8 --device cuda \
-  --output runs/reverse/nllb-devtest-1012.jsonl
-```
+| Text | Latin-only | Cyrillic-only | Mixed | Other/no script | Empty | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct | 1,011 | 0 | 1 | 0 | 0 | 1,012 |
+| English intermediate | 1,012 | 0 | 0 | 0 | 0 | 1,012 |
+| Pivot | 1,012 | 0 | 0 | 0 | 0 | 1,012 |
+| Human reference | 1,012 | 0 | 0 | 0 | 0 | 1,012 |
 
-The runner writes the matching `.settings.json` sidecar. Send both artifacts
-only through the authorized private handoff; do not commit them, attach them to
-a public PR, or substitute an adapted model.
+Script categories are character-presence diagnostics, not language detection:
+Latin-only means at least one Latin letter and no Cyrillic letters; Cyrillic-only
+the converse; mixed has both; other has letters but neither; empty has no
+non-whitespace content. Every route count sums to 1,012. The single mixed-script
+Direct row needs inspection; the aggregate does not certify grammatical Uzbek.
+
+### Reverse case traces (bilingual review pending)
+
+| ID | Trace | First changed hop | Status |
+| --- | --- | --- | --- |
+| 23 | The 26-nomination count survives Direct, English and Pivot; the comparative claim also appears in each output. | None detected for selected facts; Direct wording is less clear. | Quantity high confidence; relation review pending. |
+| 0 | English retains “mice”; Direct renders the animal as “stones” and Pivot as “chickens”; reference says mice. | Direct Kazakh→Uzbek and Pivot English→Uzbek. | Clear lexical discrepancy; bilingual confirmation pending. |
+
+See [`reverse/cases.jsonl`](reverse/cases.jsonl) for the redacted case handoff
+and [`reverse/status.json`](reverse/status.json) for validation metadata. Do not
+use these two selected cases to claim prevalence.
 
 ## Facts Graph and bonus handoffs
 
@@ -183,11 +214,12 @@ available in the checked-in workspace; they remain pending by direction and ID.
 | Uzbek→Kazakh | 0 | Candidate mouse→cat category change; English intermediate still has mouse. | Direct and English→Kazakh. | `cases.jsonl`; bilingual confirmation pending. |
 | Uzbek→Kazakh | 571 | Dates 6/9 retained; separate Aug 10 delivery lost in English. | Uzbek→English. | `cases.jsonl`; bilingual review pending. |
 | Uzbek→Kazakh | 230 | 15:00 UTC retained by English, omitted by Pivot and Direct. | English→Kazakh; direct also loses it. | `cases.jsonl`; bilingual review pending. |
-| Kazakh→Uzbek | Pending | No checked reverse case until M2 handoff is available. | Unknown. | `reverse/status.json`; M2 action pending. |
+| Kazakh→Uzbek | 23 | 26 nominations survive both routes. | None detected for selected numeric fact. | `reverse/cases.jsonl`; bilingual review pending. |
+| Kazakh→Uzbek | 0 | “Mice” changes to stones in Direct and chickens in Pivot. | Direct Kazakh→Uzbek; Pivot English→Uzbek. | `reverse/cases.jsonl`; bilingual confirmation pending. |
 
 Use the numbers only as detector diagnostics, the examples only as illustrations,
-and label reverse results, bilingual review, M3 reconciliation, prospective
-graphs and external exchange as pending until evidence is returned.
+and label bilingual review, M3 reconciliation, prospective model translations
+and external exchange as pending until evidence is returned.
 
 ## Checks
 
