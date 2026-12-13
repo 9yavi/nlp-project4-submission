@@ -1,4 +1,4 @@
-"""Run a matched, single-pass LoRA or final-decoder adaptation experiment."""
+"""Run a matched single-pass NLLB adaptation in one or both directions."""
 
 import argparse
 import hashlib
@@ -16,12 +16,14 @@ from src.translate import SEED
 
 
 PRIOR_RUN = ROOT / "results/02-reverse/expanded-training.json"
+MATCHED_FORWARD_RUN = ROOT / "results/02-reverse/adaptation-comparison.json"
 TRAIN_COUNT = 13_485
 VALIDATION_COUNT = 250
 EFFECTIVE_BATCH = 20
 MAX_LENGTH = 128
 LORA = {"r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "target_modules": ["q_proj", "v_proj"]}
 LEARNING_RATES = {"lora": 2e-4, "partial": 1e-5}
+DIRECTION_TAGS = {"forward": (UZBEK, KAZAKH), "reverse": (KAZAKH, UZBEK)}
 
 
 def chunks(items, size):
@@ -31,6 +33,38 @@ def chunks(items, size):
 
 def ordered_id_hash(ids):
     return hashlib.sha256("".join(f"{identifier}\n" for identifier in ids).encode("ascii")).hexdigest()
+
+
+def directed_id_hash(examples):
+    return hashlib.sha256("".join(f"{identifier}\t{direction}\n" for identifier, direction in examples
+                                  ).encode("ascii")).hexdigest()
+
+
+def run_directions(mode):
+    return ("forward", "reverse") if mode == "shared" else (mode,)
+
+
+def tagged_pairs(pairs, direction):
+    if direction == "reverse":
+        return [(kk, uz) for uz, kk in pairs]
+    return pairs
+
+
+def merge_directed_examples(alignment_ids, by_direction):
+    """Interleave forward then reverse for each pair, using its frozen alignment ID."""
+    directions = tuple(by_direction)
+    return [((identifier, direction), example)
+            for identifier, *features in zip(alignment_ids, *by_direction.values(), strict=True)
+            for direction, example in zip(directions, features, strict=True)]
+
+
+def verify_forward_split(audit):
+    previous = json.loads(MATCHED_FORWARD_RUN.read_bytes())["preparation"]
+    if audit["split_sha256"] != previous["split_sha256"]:
+        raise ValueError("the six split files must match the earlier 13,485-pair forward comparison")
+    if any(audit[key] != previous[key] for key in
+           ("manifest_sha256", "flores_revision", "train_count", "validation_count")):
+        raise ValueError("the split audit disagrees with the earlier 13,485-pair forward comparison")
 
 
 def load_splits(directory):
@@ -77,10 +111,10 @@ def load_splits(directory):
     return train, validation, train_ids, audit
 
 
-def encode_pairs(tokenizer, pairs):
+def encode_pairs(tokenizer, pairs, source_lang=UZBEK, target_lang=KAZAKH):
     features = []
-    source_tag = tokenizer.convert_tokens_to_ids(UZBEK)
-    target_tag = tokenizer.convert_tokens_to_ids(KAZAKH)
+    source_tag = tokenizer.convert_tokens_to_ids(source_lang)
+    target_tag = tokenizer.convert_tokens_to_ids(target_lang)
     if tokenizer.unk_token_id in (source_tag, target_tag):
         raise ValueError("NLLB tokenizer lacks an expected language tag")
     for group in chunks(pairs, 128):
@@ -115,7 +149,7 @@ def validation_loss(model, collate, validation, microbatch):
     return weighted_loss / count
 
 
-def probe_predictions(model, tokenizer, features):
+def probe_predictions(model, tokenizer, features, target_lang=KAZAKH):
     import torch
 
     model.eval()
@@ -123,8 +157,20 @@ def probe_predictions(model, tokenizer, features):
     batch = tokenizer.pad(inputs, return_tensors="pt").to("cuda")
     with torch.inference_mode():
         ids = model.generate(**batch, do_sample=False, num_beams=1, max_new_tokens=24, use_cache=True,
-                             forced_bos_token_id=tokenizer.convert_tokens_to_ids(KAZAKH))
+                             forced_bos_token_id=tokenizer.convert_tokens_to_ids(target_lang))
     return hashlib.sha256(json.dumps(ids.cpu().tolist()).encode("ascii")).hexdigest()
+
+
+def validation_by_direction(model, collate, split, microbatch):
+    losses = {direction: validation_loss(model, collate, items, microbatch) for direction, items in split.items()}
+    if not all(math.isfinite(value) for value in losses.values()):
+        raise ValueError("validation loss is nonfinite")
+    return sum(losses.values()) / len(losses), losses
+
+
+def check_probes(model, tokenizers, split):
+    return {direction: probe_predictions(model, tokenizers[direction], items, DIRECTION_TAGS[direction][1])
+            for direction, items in split.items()}
 
 
 def train(args, train_pairs, validation_pairs, train_ids, audit):
@@ -138,9 +184,17 @@ def train(args, train_pairs, validation_pairs, train_ids, audit):
     started = perf_counter()
     set_seed(SEED)
     verify_local_checkpoint(args.model_dir, MODEL_REVISION)
-    tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True, src_lang=UZBEK, tgt_lang=KAZAKH)
-    examples = encode_pairs(tokenizer, train_pairs)
-    validation = encode_pairs(tokenizer, validation_pairs)
+    directions = run_directions(args.direction)
+    tags = {direction: DIRECTION_TAGS[direction] for direction in directions}
+    tokenizers = {direction: AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True,
+                                                          src_lang=source, tgt_lang=target)
+                  for direction, (source, target) in tags.items()}
+    train_sets = {direction: encode_pairs(tokenizers[direction], tagged_pairs(train_pairs, direction), *tags[direction])
+                  for direction in directions}
+    validation = {direction: encode_pairs(tokenizers[direction], tagged_pairs(validation_pairs, direction),
+                                          *tags[direction]) for direction in directions}
+    examples = merge_directed_examples(train_ids, train_sets)
+    expected_order = [(identifier, direction) for identifier in train_ids for direction in directions]
     model = AutoModelForSeq2SeqLM.from_pretrained(args.model_dir, local_files_only=True)
     if args.method == "lora":
         model = get_peft_model(model, LoraConfig(task_type=TaskType.SEQ_2_SEQ_LM, **LORA))
@@ -152,7 +206,7 @@ def train(args, train_pairs, validation_pairs, train_ids, audit):
     frozen_before = parameter_digest(frozen)
     partial_before = parameter_digest(updating) if args.method == "partial" else None
     model.to("cuda")
-    collate = DataCollatorForSeq2Seq(tokenizer, model=model)
+    collate = DataCollatorForSeq2Seq(tokenizers[directions[0]], model=model)
     learning_rate = LEARNING_RATES[args.method]
     optimizer = torch.optim.AdamW(updating.values(), lr=learning_rate, weight_decay=0)
     total_steps = math.ceil(len(examples) / EFFECTIVE_BATCH)
@@ -163,7 +217,7 @@ def train(args, train_pairs, validation_pairs, train_ids, audit):
     torch.cuda.reset_peak_memory_stats()
     loss_sum, label_count, seen, history = 0.0, 0, [], []
     best_loss, best_step, best_hash = math.inf, None, None
-    for step, group in enumerate(chunks(list(zip(train_ids, examples, strict=True)), EFFECTIVE_BATCH), 1):
+    for step, group in enumerate(chunks(examples, EFFECTIVE_BATCH), 1):
         model.train()
         optimizer.zero_grad(set_to_none=True)
         group_tokens = sum(len(example["labels"]) for _, example in group)
@@ -185,11 +239,10 @@ def train(args, train_pairs, validation_pairs, train_ids, audit):
                               "examples_seen": len(seen), "elapsed_seconds": round(perf_counter() - started, 1)}),
                   flush=True)
         if step % args.eval_steps == 0 or step == total_steps:
-            val_loss = validation_loss(model, collate, validation, args.microbatch)
-            if not math.isfinite(val_loss):
-                raise ValueError("validation loss is nonfinite")
-            history.append({"step": step, "loss": val_loss})
-            print(json.dumps({"method": args.method, "step": step, "validation_loss": val_loss}), flush=True)
+            val_loss, directional_losses = validation_by_direction(model, collate, validation, args.microbatch)
+            history.append({"step": step, "loss": val_loss, "direction_losses": directional_losses})
+            print(json.dumps({"method": args.method, "step": step, "validation_loss": val_loss,
+                              "direction_losses": directional_losses}), flush=True)
             if val_loss < best_loss:
                 best_loss, best_step = val_loss, step
                 checkpoint = args.output / f"checkpoint-{step}"
@@ -198,11 +251,11 @@ def train(args, train_pairs, validation_pairs, train_ids, audit):
                     model.save_pretrained(checkpoint)
                 else:
                     save_partial_weights(model, checkpoint)
-                best_hash = probe_predictions(model, tokenizer, validation)
+                best_hash = check_probes(model, tokenizers, validation)
     torch.cuda.synchronize()
     runtime = perf_counter() - started
     peaks = {"allocated_bytes": torch.cuda.max_memory_allocated(), "reserved_bytes": torch.cuda.max_memory_reserved()}
-    if seen != train_ids or step != total_steps:
+    if seen != expected_order or step != total_steps:
         raise ValueError("the run did not visit exactly one full ordered training pass")
     # Clear optimizer state and restore the original frozen weights for a cold reload check.
     optimizer.zero_grad(set_to_none=True)
@@ -225,14 +278,24 @@ def train(args, train_pairs, validation_pairs, train_ids, audit):
         reloaded = PeftModel.from_pretrained(baseline, selected, local_files_only=True)
     else:
         reloaded = load_partial_weights(baseline, selected)
-    if probe_predictions(reloaded.to("cuda"), tokenizer, validation) != best_hash:
+    if check_probes(reloaded.to("cuda"), tokenizers, validation) != best_hash:
         raise ValueError("the cold-loaded checkpoint changed the validation probe predictions")
+    coverage = {direction: [identifier for identifier, observed in seen if observed == direction]
+                for direction in directions}
+    counts = {direction: {"source_lang": tags[direction][0], "target_lang": tags[direction][1],
+                          "train_examples": len(coverage[direction]), "validation_examples": len(validation[direction]),
+                          "ordered_alignment_ids_sha256": ordered_id_hash(coverage[direction])}
+              for direction in directions}
+    source_lang, target_lang = tags[directions[0]] if len(directions) == 1 else (None, None)
     return selected, {
         "evidence_status": "genuine", "method": args.method, "model_revision": MODEL_REVISION,
         "base_weights_sha256": MODEL_SHA256, "dataset_revision": audit["flores_revision"],
         "manifest_sha256": audit["manifest_sha256"], "manifest_commit": audit["manifest_commit"],
-        "split_sha256": audit["split_sha256"], "source_lang": UZBEK, "target_lang": KAZAKH, "seed": SEED,
-        "examples_seen": len(seen), "ordered_examples_sha256": ordered_id_hash(seen),
+        "split_sha256": audit["split_sha256"], "source_lang": source_lang, "target_lang": target_lang, "seed": SEED,
+        "training_direction": args.direction, "direction_coverage": counts,
+        "examples_seen": len(seen), "ordered_examples_sha256": (
+            ordered_id_hash(coverage[directions[0]]) if len(directions) == 1 else directed_id_hash(seen)),
+        "ordered_directed_examples_sha256": directed_id_hash(seen),
         "optimizer_steps": step, "last_update_examples": last_update_examples, "epochs": 1,
         "effective_batch_size": EFFECTIVE_BATCH, "microbatch_size": args.microbatch, "max_tokens": MAX_LENGTH,
         "learning_rate": learning_rate, "optimizer": "AdamW, zero weight decay, linear decay, no warmup",
@@ -242,9 +305,14 @@ def train(args, train_pairs, validation_pairs, train_ids, audit):
         "examples_per_second": round(len(seen) / runtime, 4),
         "trainable": trainable, "lora_settings": LORA if args.method == "lora" else None,
         "frozen_parameter_sha256_before": frozen_before, "frozen_parameter_sha256_after": frozen_after,
-        "checkpoint_selection": {"metric": "validation token-mean loss", "step": best_step, "loss": best_loss,
+        "checkpoint_selection": {"metric": (
+            "equal-weight mean of direction-specific token-mean validation losses" if len(directions) == 2
+            else "validation token-mean loss"), "step": best_step, "loss": best_loss,
                                  "history": history, "weights_sha256": file_hash(weights),
-                                 "cold_reload_probe_sha256": best_hash},
+                                 "cold_reload_probe_sha256": (
+                                     best_hash[directions[0]] if len(directions) == 1 else directed_id_hash(
+                                         [(digest, direction) for direction, digest in best_hash.items()])),
+                                 "cold_reload_probe_by_direction_sha256": best_hash},
     }
 
 
@@ -253,13 +321,20 @@ def main():
     parser.add_argument("--splits", required=True, type=Path)
     parser.add_argument("--model-dir", required=True, type=Path)
     parser.add_argument("--method", required=True, choices=LEARNING_RATES)
+    parser.add_argument("--direction", choices=("forward", "reverse", "shared"), default="forward")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--microbatch", type=int, default=4)
-    parser.add_argument("--eval-steps", type=int, default=135)
+    parser.add_argument("--eval-steps", type=int)
     parser.add_argument("--verify-splits", action="store_true", help="Verify split evidence and return before training")
     args = parser.parse_args()
     try:
+        if args.eval_steps is None:
+            args.eval_steps = 270 if args.direction == "shared" else 135
+        if args.direction != "forward" and args.method != "lora":
+            raise ValueError("reverse and shared training use LoRA")
         train_pairs, validation, train_ids, audit = load_splits(args.splits)
+        if args.direction != "forward":
+            verify_forward_split(audit)
         if args.verify_splits:
             print(json.dumps(audit, indent=2))
             return

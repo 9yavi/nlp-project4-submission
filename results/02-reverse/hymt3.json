@@ -1,0 +1,396 @@
+{
+  "model": "tencent/Hy-MT3-1.8B",
+  "model_revision": "3e6f986e50bc409f31168973183bf653b236174d",
+  "weights_sha256": "60f9eeed302c887606f4fee9e96a3113b751123a5132651fdcfd39f2a82bf9f6",
+  "dataset_revision": "286d1e920e5ad8cf3a5bbbb5baac111d13d082de",
+  "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+  "subset_sha256": "e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4",
+  "prompt": "Translate the following text from {source} into {target}. Write the translation in {script} script throughout, even if the source uses a different alphabet. Return only the translation.\n\n{text}",
+  "language_names": {
+    "uzn_Latn": "Northern Uzbek in Latin script",
+    "kaz_Cyrl": "Kazakh in Cyrillic script",
+    "eng_Latn": "English"
+  },
+  "target_scripts": {
+    "uzn_Latn": "Latin",
+    "kaz_Cyrl": "Cyrillic",
+    "eng_Latn": "Latin"
+  },
+  "allow_dev_script_failures": true,
+  "seed": 42,
+  "batch_size": 8,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "dtype": "bfloat16",
+  "num_beams": 1,
+  "do_sample": false,
+  "repetition_penalty": 1.05,
+  "max_new_tokens": 128,
+  "model_load_seconds": 3.5588,
+  "software": {
+    "torch": "2.9.1+cu128",
+    "transformers": "5.6.0",
+    "sacrebleu": "2.6.0"
+  },
+  "matched_nllb_baseline": {
+    "forward": {
+      "direct": {
+        "bleu": 12.670447,
+        "chrf": 49.883635,
+        "empty_outputs": 0
+      },
+      "pivot": {
+        "bleu": 12.606573,
+        "chrf": 49.072331,
+        "empty_outputs": 0
+      }
+    },
+    "reverse": {
+      "direct": {
+        "bleu": 11.063399,
+        "chrf": 49.556354,
+        "empty_outputs": 0
+      },
+      "pivot": {
+        "bleu": 9.441855,
+        "chrf": 48.007851,
+        "empty_outputs": 0
+      }
+    }
+  },
+  "dev": {
+    "forward": {
+      "source_lang": "uzn_Latn",
+      "target_lang": "kaz_Cyrl",
+      "count": 10,
+      "generation_seconds": {
+        "direct": 16.6715,
+        "pivot_both_legs": 21.7808
+      },
+      "predictions_sha256": "83369b1fc796138c7ef1f8d70432427ca8e96ab874ff2d130e2b58d5059d4b82",
+      "script_counts": {
+        "direct": {
+          "latin_only": 0,
+          "cyrillic_only": 8,
+          "mixed_or_other": 2,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "pivot": {
+          "latin_only": 0,
+          "cyrillic_only": 8,
+          "mixed_or_other": 2,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "english_intermediate": {
+          "latin_only": 10,
+          "cyrillic_only": 0,
+          "mixed_or_other": 0,
+          "no_letters": 0,
+          "empty": 0
+        }
+      },
+      "outputs_not_exclusively_expected_script": {
+        "direct": 2,
+        "pivot": 2,
+        "english_intermediate": 0
+      },
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 15.432865,
+          "chrf": 51.704385,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 15.165653,
+          "chrf": 51.224158,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      }
+    },
+    "reverse": {
+      "source_lang": "kaz_Cyrl",
+      "target_lang": "uzn_Latn",
+      "count": 10,
+      "generation_seconds": {
+        "direct": 13.2186,
+        "pivot_both_legs": 22.6039
+      },
+      "predictions_sha256": "3d18a692b7bca9ebb13ed0f29011a3a9aaba546d67ff3c54556508c493b6f366",
+      "script_counts": {
+        "direct": {
+          "latin_only": 2,
+          "cyrillic_only": 3,
+          "mixed_or_other": 5,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "pivot": {
+          "latin_only": 10,
+          "cyrillic_only": 0,
+          "mixed_or_other": 0,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "english_intermediate": {
+          "latin_only": 9,
+          "cyrillic_only": 0,
+          "mixed_or_other": 1,
+          "no_letters": 0,
+          "empty": 0
+        }
+      },
+      "outputs_not_exclusively_expected_script": {
+        "direct": 8,
+        "pivot": 0,
+        "english_intermediate": 1
+      },
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 8.745485,
+          "chrf": 24.861079,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 12.814189,
+          "chrf": 48.224868,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      }
+    }
+  },
+  "devtest": {
+    "forward": {
+      "source_lang": "uzn_Latn",
+      "target_lang": "kaz_Cyrl",
+      "count": 100,
+      "generation_seconds": {
+        "direct": 114.1357,
+        "pivot_both_legs": 220.2137
+      },
+      "predictions_sha256": "6c7a94635e8717952fb618b2f4e3f32650dde4ca6060d8a1e8ea3f95e0c410ad",
+      "script_counts": {
+        "direct": {
+          "latin_only": 0,
+          "cyrillic_only": 79,
+          "mixed_or_other": 21,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "pivot": {
+          "latin_only": 0,
+          "cyrillic_only": 81,
+          "mixed_or_other": 19,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "english_intermediate": {
+          "latin_only": 100,
+          "cyrillic_only": 0,
+          "mixed_or_other": 0,
+          "no_letters": 0,
+          "empty": 0
+        }
+      },
+      "outputs_not_exclusively_expected_script": {
+        "direct": 21,
+        "pivot": 19,
+        "english_intermediate": 0
+      },
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 12.800167,
+          "chrf": 49.363084,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 12.406382,
+          "chrf": 49.32471,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      }
+    },
+    "reverse": {
+      "source_lang": "kaz_Cyrl",
+      "target_lang": "uzn_Latn",
+      "count": 100,
+      "generation_seconds": {
+        "direct": 179.9807,
+        "pivot_both_legs": 154.5819
+      },
+      "predictions_sha256": "9e08bdc4270a25b7ca476bf25d4f844ef5c6c73e6ed60db2aaf4e8416ab1a8a9",
+      "script_counts": {
+        "direct": {
+          "latin_only": 36,
+          "cyrillic_only": 16,
+          "mixed_or_other": 48,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "pivot": {
+          "latin_only": 98,
+          "cyrillic_only": 0,
+          "mixed_or_other": 2,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "english_intermediate": {
+          "latin_only": 94,
+          "cyrillic_only": 3,
+          "mixed_or_other": 3,
+          "no_letters": 0,
+          "empty": 0
+        }
+      },
+      "outputs_not_exclusively_expected_script": {
+        "direct": 64,
+        "pivot": 2,
+        "english_intermediate": 6
+      },
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 6.862218,
+          "chrf": 32.093885,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 6.384021,
+          "chrf": 45.454395,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      }
+    }
+  },
+  "initial_development_check": {
+    "forward": {
+      "source_lang": "uzn_Latn",
+      "target_lang": "kaz_Cyrl",
+      "count": 10,
+      "generation_seconds": {
+        "direct": 17.9717,
+        "pivot_both_legs": 30.5891
+      },
+      "predictions_sha256": "1f0c41c0f79160d99a8e93fd914d9592d090521ff226d4b7c67a7ab80798ee06",
+      "script_counts": {
+        "direct": {
+          "latin_only": 0,
+          "cyrillic_only": 8,
+          "mixed_or_other": 2,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "pivot": {
+          "latin_only": 0,
+          "cyrillic_only": 8,
+          "mixed_or_other": 2,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "english_intermediate": {
+          "latin_only": 10,
+          "cyrillic_only": 0,
+          "mixed_or_other": 0,
+          "no_letters": 0,
+          "empty": 0
+        }
+      },
+      "outputs_not_exclusively_expected_script": {
+        "direct": 2,
+        "pivot": 2,
+        "english_intermediate": 0
+      },
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 15.930914,
+          "chrf": 53.207986,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 18.141807,
+          "chrf": 52.179107,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      }
+    },
+    "reverse": {
+      "source_lang": "kaz_Cyrl",
+      "target_lang": "uzn_Latn",
+      "count": 10,
+      "generation_seconds": {
+        "direct": 28.7621,
+        "pivot_both_legs": 47.1407
+      },
+      "predictions_sha256": "28a07d80cb0d51b160b02e9338e3dd9fae4148d01afba657e3e135021b09a7a0",
+      "script_counts": {
+        "direct": {
+          "latin_only": 1,
+          "cyrillic_only": 6,
+          "mixed_or_other": 3,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "pivot": {
+          "latin_only": 10,
+          "cyrillic_only": 0,
+          "mixed_or_other": 0,
+          "no_letters": 0,
+          "empty": 0
+        },
+        "english_intermediate": {
+          "latin_only": 10,
+          "cyrillic_only": 0,
+          "mixed_or_other": 0,
+          "no_letters": 0,
+          "empty": 0
+        }
+      },
+      "outputs_not_exclusively_expected_script": {
+        "direct": 9,
+        "pivot": 0,
+        "english_intermediate": 0
+      },
+      "scale": "0–100 (higher is better)",
+      "routes": {
+        "direct": {
+          "bleu": 7.324567,
+          "chrf": 17.296671,
+          "empty_outputs": 0
+        },
+        "pivot": {
+          "bleu": 17.810343,
+          "chrf": 50.463038,
+          "empty_outputs": 0
+        }
+      },
+      "metric_signatures": {
+        "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+        "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      }
+    }
+  }
+}
