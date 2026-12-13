@@ -32,5 +32,23 @@
     "Uzbek and Kazakh source renderings need bilingual review before model generation.",
     "The original reverse baseline is not present locally."
   ],
-  "next_action": "Use the pinned NLLB checkpoint, beam and seed settings after the M2 reverse handoff and bilingual review are available; retain timestamped raw outputs outside Git."
+  "next_action": "Use the pinned NLLB checkpoint and project generation settings when runtime and checkpoint access are restored; preserve timestamped evidence.",
+  "latest_attempt": {
+    "attempted_at": "2026-12-13T21:55:12Z",
+    "source_examples": "results/04-errors/prospective/examples.json",
+    "runner": "python3 -m src.error_analysis.prospective translate",
+    "status": "blocked_before_inference",
+    "exact_blockers": [
+      "PyTorch and Transformers are not installed in the current Python environment.",
+      "No local NLLB checkpoint was found in the searched shared cache/workspace locations.",
+      "DNS resolution for huggingface.co failed, preventing retrieval of the pinned checkpoint."
+    ],
+    "environment_constraints": [
+      "No nvidia-smi executable was available to verify CUDA; CPU inference would still require the missing runtime and checkpoint."
+    ],
+    "runner_error": "translation runtime unavailable; missing torch, transformers",
+    "outputs_created": false,
+    "scores_created": false,
+    "no_results_fabricated": true
+  }
 }
