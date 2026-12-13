@@ -43,10 +43,13 @@ def evaluate_exchange(test: Mapping, returned: Mapping) -> dict:
             route_results[route] = {
                 key: value
                 for key, value in comparison.items()
-                if key != "lost_relations"
+                if key not in ("lost_relations", "additional_relations")
             }
             route_results[route]["lost_relation_count"] = len(
                 comparison["lost_relations"]
+            )
+            route_results[route]["additional_relation_count"] = len(
+                comparison["additional_relations"]
             )
         results.append({"id": example_id, "routes": route_results})
     return {

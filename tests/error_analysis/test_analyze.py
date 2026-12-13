@@ -76,6 +76,28 @@ class ErrorAnalysisTest(unittest.TestCase):
         self.assertEqual(result["source_relations"], 2)
         self.assertEqual(result["preserved_relations"], 1)
         self.assertEqual(result["lost_relations"], [("books", "to", "nurlan")])
+        self.assertEqual(result["additional_relations"], [])
+
+    def test_reverse_case_explicit_facts_graph_scores_redacted_routes(self):
+        evidence_path = (
+            ROOT / "results/04-errors/reverse/facts-graph-0.json"
+        )
+        evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+        source_graph = evidence["source_graph"]
+        expected = {
+            "direct": (1, 0.5, 1),
+            "english_intermediate": (2, 1.0, 0),
+            "pivot": (1, 0.5, 1),
+            "reference": (2, 1.0, 0),
+        }
+        for route, (preserved, rate, additional) in expected.items():
+            with self.subTest(route=route):
+                result = compare_facts_graphs(
+                    source_graph, evidence["route_graphs"][route]
+                )
+                self.assertEqual(result["preserved_relations"], preserved)
+                self.assertEqual(result["preservation_rate"], rate)
+                self.assertEqual(len(result["additional_relations"]), additional)
 
     def test_record_comparison_is_traceable(self):
         analysis = analyze_record(self.record, "uzn_Latn → kaz_Cyrl")
@@ -366,10 +388,19 @@ class ErrorAnalysisTest(unittest.TestCase):
 
     def test_language_neutral_exchange_runner_checks_returned_relations(self):
         graph = {
-            "nodes": [{"id": name} for name in ("lee", "parcel", "mina")],
+            "nodes": [
+                {"id": name} for name in ("lee", "parcel", "mina", "garage")
+            ],
             "edges": [
                 {"subject": "lee", "predicate": "sent", "object": "parcel"},
                 {"subject": "parcel", "predicate": "recipient", "object": "mina"},
+            ],
+        }
+        direct_graph = {
+            "nodes": graph["nodes"],
+            "edges": graph["edges"]
+            + [
+                {"subject": "parcel", "predicate": "stored_at", "object": "garage"}
             ],
         }
         test = {
@@ -383,7 +414,7 @@ class ErrorAnalysisTest(unittest.TestCase):
                 {
                     "id": "event-1",
                     "systems": {
-                        "direct": graph,
+                        "direct": direct_graph,
                         "pivot": {
                             "nodes": graph["nodes"],
                             "edges": graph["edges"][:1],
@@ -395,7 +426,9 @@ class ErrorAnalysisTest(unittest.TestCase):
         result = evaluate_exchange(test, returned)
         routes = result["results"][0]["routes"]
         self.assertEqual(routes["direct"]["preserved_relations"], 2)
+        self.assertEqual(routes["direct"]["additional_relation_count"], 1)
         self.assertEqual(routes["pivot"]["preserved_relations"], 1)
+        self.assertEqual(routes["pivot"]["additional_relation_count"], 0)
 
     def test_cli_writes_only_safe_summary_and_does_not_overwrite_reviewed_cases(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as output_root, tempfile.TemporaryDirectory() as input_root:

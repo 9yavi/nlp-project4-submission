@@ -28,10 +28,10 @@
     "details": "results/04-errors/prospective-graphs-status.json"
   },
   "language_neutral_exchange": {
-    "status": "test_prepared_partner_exchange_pending",
+    "status": "local_scorer_tested_partner_exchange_pending",
     "test": "results/04-errors/exchange-test.json",
     "scorer": "python3 -m src.error_analysis.exchange",
-    "next_action": "Adham to coordinate another group, receive its original examples and return graphs, then run and record the real exchange."
+    "next_action": "Adham to coordinate another group and obtain its original examples plus direct/pivot returned graphs; run the scorer and record the real exchange. The local synthetic contract test is not partner evidence."
   },
   "sharing_requirements": [
     "Keep full benchmark text, raw graph labels, hidden mappings and blind keys in authorized private storage.",

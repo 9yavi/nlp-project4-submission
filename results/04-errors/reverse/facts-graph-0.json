@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "record_id": "0",
+  "direction": "kaz_Cyrl \u2192 uzn_Latn",
+  "input_sha256": "af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a",
+  "annotation_status": "provisional_pending_bilingual_confirmation",
+  "annotation_basis": "Redacted case handoff; only animal category and age are represented.",
+  "source_graph": {
+    "nodes": [
+      {"id": "animal-1", "type": "entity", "value": "animal"},
+      {"id": "species:mouse", "type": "category", "value": "mouse"},
+      {"id": "age:4-months", "type": "duration", "value": "4 months"}
+    ],
+    "edges": [
+      {"subject": "animal-1", "predicate": "has_species", "object": "species:mouse"},
+      {"subject": "animal-1", "predicate": "has_age", "object": "age:4-months"}
+    ]
+  },
+  "route_graphs": {
+    "direct": {
+      "nodes": [
+        {"id": "animal-1", "type": "entity", "value": "animal"},
+        {"id": "species:stone", "type": "category", "value": "stone"},
+        {"id": "age:4-months", "type": "duration", "value": "4 months"}
+      ],
+      "edges": [
+        {"subject": "animal-1", "predicate": "has_species", "object": "species:stone"},
+        {"subject": "animal-1", "predicate": "has_age", "object": "age:4-months"}
+      ]
+    },
+    "english_intermediate": {
+      "nodes": [
+        {"id": "animal-1", "type": "entity", "value": "animal"},
+        {"id": "species:mouse", "type": "category", "value": "mouse"},
+        {"id": "age:4-months", "type": "duration", "value": "4 months"}
+      ],
+      "edges": [
+        {"subject": "animal-1", "predicate": "has_species", "object": "species:mouse"},
+        {"subject": "animal-1", "predicate": "has_age", "object": "age:4-months"}
+      ]
+    },
+    "pivot": {
+      "nodes": [
+        {"id": "animal-1", "type": "entity", "value": "animal"},
+        {"id": "species:chicken", "type": "category", "value": "chicken"},
+        {"id": "age:4-months", "type": "duration", "value": "4 months"}
+      ],
+      "edges": [
+        {"subject": "animal-1", "predicate": "has_species", "object": "species:chicken"},
+        {"subject": "animal-1", "predicate": "has_age", "object": "age:4-months"}
+      ]
+    },
+    "reference": {
+      "nodes": [
+        {"id": "animal-1", "type": "entity", "value": "animal"},
+        {"id": "species:mouse", "type": "category", "value": "mouse"},
+        {"id": "age:4-months", "type": "duration", "value": "4 months"}
+      ],
+      "edges": [
+        {"subject": "animal-1", "predicate": "has_species", "object": "species:mouse"},
+        {"subject": "animal-1", "predicate": "has_age", "object": "age:4-months"}
+      ]
+    }
+  },
+  "evaluation": {
+    "scoring": "Exact directed-edge overlap; this is a consistency check on provisional annotations, not a semantic translation metric.",
+    "direct": {"preserved": 1, "source_edges": 2, "rate": 0.5, "lost": ["animal-1|has_species|species:mouse"], "additional": ["animal-1|has_species|species:stone"]},
+    "english_intermediate": {"preserved": 2, "source_edges": 2, "rate": 1.0, "lost": [], "additional": []},
+    "pivot": {"preserved": 1, "source_edges": 2, "rate": 0.5, "lost": ["animal-1|has_species|species:mouse"], "additional": ["animal-1|has_species|species:chicken"]},
+    "reference": {"preserved": 2, "source_edges": 2, "rate": 1.0, "lost": [], "additional": []}
+  },
+  "limitations": [
+    "This graph intentionally covers only animal category and age; disease wording is excluded.",
+    "Annotations have not been independently reviewed by a Kazakh-Uzbek bilingual.",
+    "The two-edge rate is illustrative for this selected case only and is not an aggregate score."
+  ]
+}

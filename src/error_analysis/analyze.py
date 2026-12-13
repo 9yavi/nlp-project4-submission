@@ -199,11 +199,13 @@ def compare_facts_graphs(source_graph: Mapping, candidate_graph: Mapping) -> dic
     source_edges = edge_set(source_graph)
     candidate_edges = edge_set(candidate_graph)
     preserved = source_edges & candidate_edges
+    additional = candidate_edges - source_edges
     return {
         "source_relations": len(source_edges),
         "candidate_relations": len(candidate_edges),
         "preserved_relations": len(preserved),
         "lost_relations": sorted(source_edges - candidate_edges),
+        "additional_relations": sorted(additional),
         "preservation_rate": (
             round(len(preserved) / len(source_edges), 6) if source_edges else None
         ),

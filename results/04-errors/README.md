@@ -186,8 +186,14 @@ use these two selected cases to claim prevalence.
 
 Existing graphs are retrospective. `build_facts_graph` records detected text
 roles, facts and directed `mentions` edges. `compare_facts_graphs` separately
-scores manually annotated directed relations; it does not infer a fact graph
-from language. `prospective-graphs-status.json` records original fact designs
+scores manually annotated directed relations and reports both missing and
+candidate-only edges; it does not infer a fact graph from language.
+[`reverse/facts-graph-0.json`](reverse/facts-graph-0.json) is a redacted,
+explicit graph for reverse case 0. It records species and age assertions for
+the source, direct, English intermediate, pivot and reference. Its 1/2 direct
+and pivot overlap is a provisional illustration, not a reliable metric or
+prevalence estimate; bilingual review remains pending.
+`prospective-graphs-status.json` records original fact designs
 before translation, but the prospective bilingual examples are blocked on the
 pinned model runtime/checkpoint and bilingual source review. No fresh model
 output or timestamped translation is claimed.
@@ -200,11 +206,12 @@ python3 -m src.error_analysis.exchange \
   results/04-errors/exchange-test.json /path/to/partner-return.json
 ```
 
-The schema and scoring smoke test pass locally. **No partner exchange has been
-completed**: Adham must coordinate a real group, receive its original examples
-and return evidence, then run them with this command. Do not count the smoke
-test as an exchange. M3 flags and independent bilingual decisions are also not
-available in the checked-in workspace; they remain pending by direction and ID.
+The scorer's local contract test checks both missing and candidate-only edges.
+**No partner exchange has been completed**: Adham must coordinate a real group,
+receive its original examples and return evidence, then run them with this
+command. Do not count the local test as an exchange. M3 flags and independent
+bilingual decisions are also not available in the checked-in workspace; they
+remain pending by direction and ID.
 
 ## M5 slide-ready handoff
 
