@@ -38,6 +38,8 @@ The full held-out run took 18.8392 seconds to load the model and 555.5059 second
 
 ## Expanded comparison
 
+The [full extra-model matrix](full-matrix.md) reports all ten Direct and English-pivot cells on 1,012 frozen inputs per cell. The 100-item comparison below is the earlier pilot. [Aggregate evidence and confidence intervals](full-matrix.json)
+
 | System and route | `dev` BLEU / chrF (10, preliminary) | `devtest` BLEU / chrF (100, matched) |
 | --- | ---: | ---: |
 | NLLB direct | 14.9330 / 47.8975 | 11.0634 / 49.5564 |
