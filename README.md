@@ -20,7 +20,9 @@ Each row covers the same [1,012 aligned pairs](results/02-data/README.md). Compa
 | --- | --- | ---: | ---: |
 | Uzbek → Kazakh | NLLB Direct | 13.87 | 48.33 |
 | Uzbek → Kazakh | NLLB via English | 13.37 | 46.79 |
-| Uzbek → Kazakh | NLLB Direct + Wikimedia LoRA | 14.78 | 50.71 |
+| Uzbek → Kazakh | NLLB Direct + Wikimedia LoRA (5,000 pairs) | 14.78 | 50.71 |
+| Uzbek → Kazakh | NLLB Direct + Wikimedia LoRA (13,485 pairs) | 15.02 | 50.98 |
+| Uzbek → Kazakh | NLLB Direct + last two decoder blocks (13,485 pairs) | 13.87 | 48.41 |
 | Kazakh → Uzbek | NLLB Direct | 11.61 | 48.44 |
 | Kazakh → Uzbek | NLLB via English | 10.86 | 47.16 |
 
@@ -28,7 +30,8 @@ Direct scored higher than pivot in both directions. Separately, [the 5,000-pair 
 
 - [Forward results](results/01-forward/README.md) and [reverse results](results/02-reverse/README.md) also compare NLLB, M2M100 and OPUS-MT on a matched 100-item subset. Use the corresponding 100-item NLLB scores for these comparisons.
 - The expanded run used OPUS Wikimedia v20260327 after the team could not establish licensing for the entire 121,138-row candidate CSV. Screening and a separate 250-pair validation split left 13,485 eligible training pairs, including the 5,000 used. The earlier 39- and 112-pair pilots used Apertium sources.
-- The planned comparison trains LoRA and the final two decoder blocks separately on those 13,485 pairs. Results are pending.
+- The [13,485-pair comparison](results/02-reverse/adaptation-comparison.md) found a gain of 1.15 BLEU and 2.64 chrF over Direct for LoRA. Both intervals for the decoder-only change included zero. The earlier 5,000-pair run also differed in training precision and accumulation.
+- The [number preservation experiment](results/01-forward/number-preservation.md) tests punctuation normalization and a numeric check on the original forward baseline. The two original routes remain the inputs for blind judging.
 
 ## Run the first ten development examples
 
