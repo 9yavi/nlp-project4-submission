@@ -53,7 +53,7 @@ python -m src.reverse.full_matrix --family m2m100 --batch-size 16 --execution-ba
   --data-dir "$FLORES_EXPORTS" --models-dir "$MODELS"
 python -m src.reverse.full_matrix --family opus --batch-size 16 --data-dir "$FLORES_EXPORTS" --models-dir "$MODELS"
 python -m src.reverse.full_matrix --family hymt3 --batch-size 8 --data-dir "$FLORES_EXPORTS" --models-dir "$MODELS"
-python ../nlp-project4-mt/scripts/check_full_matrix.py --manifest results/02-data/frozen-devtest.json \
+python scripts/check_full_matrix.py --manifest results/02-data/frozen-devtest.json \
   --baseline runs/reverse/nllb-devtest-1012.jsonl --runs runs/full-matrix
 python -m src.reverse.score_full_matrix --forward-baseline "$M1_FORWARD" \
   --output results/02-reverse/full-matrix.json

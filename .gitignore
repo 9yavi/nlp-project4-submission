@@ -6,3 +6,19 @@ __pycache__/
 data/
 runs/
 checkpoints/
+
+# Only the licensed Wikimedia input and verified splits belong in Git.
+!/data/
+/data/*
+!/data/README.md
+!/data/raw/
+!/data/clean/
+/data/raw/*
+!/data/raw/wikimedia.zip
+/data/clean/*
+!/data/clean/train.uz.txt
+!/data/clean/train.kk.txt
+!/data/clean/train.opus-lines.txt
+!/data/clean/validation.uz.txt
+!/data/clean/validation.kk.txt
+!/data/clean/validation.opus-lines.txt

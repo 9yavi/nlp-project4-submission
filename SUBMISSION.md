@@ -7,14 +7,16 @@ Team Wolves compares direct Northern Uzbek → Kazakh translation with the same 
 | Material | Location | Status |
 | --- | --- | --- |
 | Translation pipeline | [Setup and commands](README.md) | Both baseline directions completed |
-| Offline fixture and tests | `tests/` | Synthetic checks only |
+| Offline fixture and tests | `tests/` | Synthetic checks and raw-to-clean training alignment checks |
 | Held-out IDs and dataset revision | [Full manifest](results/02-data/frozen-devtest.json) and [subset](results/02-data/expanded-devtest.json) | Frozen in `93c653e` before evaluation |
 | Forward metrics and run settings | [Forward](results/01-forward/README.md) | 1,012 baseline pairs and 100 matched examples |
 | Reverse metrics and run settings | [Reverse](results/02-reverse/README.md) | 1,012 baseline pairs and 100 matched examples |
 | Forward tagged adapter | [Report](results/02-reverse/expanded-training.md) and [aggregate evidence](results/02-reverse/expanded-training.json) | 5,000 Wikimedia training pairs, 250 validation, 1,012 test |
 | Matched forward adaptation | [LoRA and decoder comparison](results/02-reverse/adaptation-comparison.md) | Both trained on 13,485 Wikimedia pairs and evaluated on 1,012 items |
 | Forward number preservation | [Experiment](results/01-forward/number-preservation.md) | Exploratory follow-up on the same 1,012 items |
-| Reverse and bidirectional adapters | `results/02-reverse/` | Pending separate results |
+| Reverse and bidirectional adapters | [Comparison](results/02-reverse/bidirectional-comparison.md) | Separate and shared, both directions |
+| Additional translation systems | [Full results](results/02-reverse/full-matrix.md) | 10,120 records on 1,012 distinct pairs |
+| Training data | [Raw and cleaned](data/README.md) | Original archive and six verified split files |
 | Three-round judging and bilingual calibration | `results/03-judging/` | Pending per-direction judgments, coverage, kappa and disagreements |
 | Error cases and analysis | `results/04-errors/` | Pending traceable success and failure examples |
 | Final report and presentation | `results/final/report.md`, `presentation/` | Pending |
