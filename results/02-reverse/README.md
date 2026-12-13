@@ -38,6 +38,8 @@ The full held-out run took 18.8392 seconds to load the model and 555.5059 second
 
 ## Expanded comparison
 
+The [full extra-model matrix](full-matrix.md) reports all ten Direct and English-pivot cells on 1,012 frozen inputs per cell. The 100-item comparison below is the earlier pilot. [Aggregate evidence and confidence intervals](full-matrix.json)
+
 | System and route | `dev` BLEU / chrF (10, preliminary) | `devtest` BLEU / chrF (100, matched) |
 | --- | ---: | ---: |
 | NLLB direct | 14.9330 / 47.8975 | 11.0634 / 49.5564 |
@@ -67,12 +69,21 @@ The full NLLB direct output had Latin-only letters on 1,011 rows and mixed or ot
 ```sh
 python3 scripts/verify_submission.py
 python3 -m unittest discover -s tests -p 'test_*.py'
-python3 ../nlp-project4-mt/scripts/check_repo.py --translations runs/reverse/nllb-devtest-1012.jsonl
+python3 - <<'PYTHON'
+from hashlib import sha256
+from pathlib import Path
+data = Path('runs/reverse/nllb-devtest-1012.jsonl').read_bytes()
+if sha256(data).hexdigest() != 'af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a':
+    raise SystemExit('Reverse output differs from the original baseline')
+print('Verified original paired reverse output')
+PYTHON
 ```
 
 The submission starter check passed. The Task 02 checkout passed 13 unit tests. A local integration export combining M1's pinned source and Task 02 changes passed 24 tests. The group-level `python3 scripts/verify_submission.py --final` still requires `results/final/manifest.json` from the final submission package.
 
 ## Adapter
+
+The [bidirectional comparison](bidirectional-comparison.md) evaluates Separate and Shared LoRA on the same 1,012 frozen IDs in each direction. See the [aggregate evidence](bidirectional-comparison.json) for paired intervals and reproducibility metadata.
 
 The [13,485-pair comparison](adaptation-comparison.md) evaluates LoRA and the last two decoder blocks on the same training data and all 1,012 frozen forward IDs. Its [aggregate evidence](adaptation-comparison.json) includes paired intervals and checkpoint verification.
 

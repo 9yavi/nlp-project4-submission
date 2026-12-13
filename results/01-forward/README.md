@@ -70,6 +70,10 @@ Use the pinned checkpoints below, in listed order for OPUS; set `--route` to the
 | M2M100 | `55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636` |
 | OPUS-MT | `be5007c9e9ab775de82c5d7409ae7d2b330190cc`, `f9d8f6cd9d95d2f8ce34943c1f6cfe610d3bbf92` |
 
+## Follow-up on number preservation
+
+[The dash and number experiment](number-preservation.md) compares the original forward routes with preprocessing and selective routing. It preserves the baseline files above. [Aggregate evidence](number-preservation.json) includes paired intervals and development controls.
+
 ## Handoff
 
 M3 and M4 can join the direct, English intermediate and pivot hypotheses by the frozen ID.

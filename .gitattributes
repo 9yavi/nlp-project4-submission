@@ -1,0 +1,2 @@
+data/clean/*.txt -text
+data/raw/*.zip binary

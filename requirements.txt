@@ -1,4 +1,8 @@
-datasets>=4,<5
-torch>=2.6,<3
-transformers>=4.50,<5
-sentencepiece>=0.2,<0.3
+datasets==4.8.5
+torch==2.15.0
+transformers==4.57.6
+sentencepiece==0.2.3
+numpy==2.5.5
+safetensors==0.8.0
+sacrebleu==2.6.0
+rapidfuzz==3.14.7
