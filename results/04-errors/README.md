@@ -35,24 +35,42 @@ For Kazakh → Uzbek, substitute the reverse JSONL and direction label.
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-## Evidence status
+## Real held-out evidence
 
-The checked-in fixture evidence demonstrates the trace and output format; it is
-**not** a reportable result from held-out FLORES+. The aggregate
-[analysis.json](analysis.json), [representative cases](cases.jsonl), and
-[cross-group handoff](cross-group-handoff.json) were generated from the two
-checked-in synthetic fixture rows. Real paired held-out JSONL must replace the
-fixture input before publication.
+The 1,012-row forward handoff was verified against the archive and extracted
+JSONL SHA-256 values declared in the protected M1 handoff. The archive is
+`M1-forward-devtest-1012.tar.gz.enc`, extracted JSONL is
+`c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48`, and the
+run settings are `d04ee4cd84d6c06eac02efe13da2e6f6cc5d03358f5d9c382d6e79de08703440`.
+No source, reference or generated sentence text is committed here.
 
-## Representative fixture findings
+The current heuristic measured:
 
-1. `fixture-01` keeps the numeric fact `9` in direct and pivot output, but the
-   heuristic source facts include a separate locative-time spelling and an
-   ordinary train name probe. This example should be bilingual-reviewed rather
-   than treated as automatic fact loss.
-2. `fixture-02` preserves the name and quantity through the English
-   intermediate, while the direct and pivot entries use Cyrillic/Latin spellings
-   that require normalized person-name handling and a bilingual meaning check.
+| Route | Detected source facts preserved |
+| --- | ---: |
+| Direct | 651 / 2,338 (27.8443%) |
+| English intermediate | 546 / 2,338 (23.3533%) |
+| Pivot | 562 / 2,338 (24.0376%) |
+| Human-reference text | 613 / 2,338 (26.2190%) |
+
+The reference score of about 26.2% is below 100% and therefore demonstrates
+that this metric is not a reliable fact-preservation score. It counts normalized
+digits, clocks and title-cased spans, misses relations and morphology, splits
+some names or compounds, and cannot determine whether a transliteration or
+restatement is semantically equivalent. It must not be presented as frequency
+or as human-quality evidence.
+
+## Checked held-out examples
+
+1. **Preserved fact — ID `571`.** The source reports a 6 July dispatch and a
+   9 July reading to troops in New York. The English intermediate retains both
+   July dates, and the pivot retains both in Kazakh. This is a traceable success
+   across the English hop and into the pivot.
+2. **Changed/omitted fact — ID `230`.** The source gives 8:30 local time and
+   15:00 UTC. The English intermediate retains both, but the pivot outputs only
+   8:30 and omits 15:00. The error appears at the English→Kazakh pivot hop.
+   The direct output also omits 15:00, so direct-route loss and pivot-route loss
+   are not distinguishable by the heuristic alone.
 
 ## Cross-group handoff
 

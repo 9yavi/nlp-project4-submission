@@ -246,7 +246,7 @@ def analyze_records(records: Sequence[Mapping[str, str]], direction: str | None 
     """Aggregate route fact preservation and return representative cases."""
     analyses = [analyze_record(record, direction) for record in records]
     route_totals: dict[str, dict] = {}
-    for route in ("direct", "pivot", "english_intermediate"):
+    for route in ("direct", "pivot", "english_intermediate", "reference"):
         key = "english_intermediate" if route == "english_intermediate" else route
         source_facts = sum(
             item["fact_preservation"][key]["source_facts"] for item in analyses

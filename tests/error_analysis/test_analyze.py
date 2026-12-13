@@ -51,6 +51,8 @@ class ErrorAnalysisTest(unittest.TestCase):
         self.assertEqual(aggregate["sentence_pairs"], 1)
         self.assertIn("direct", aggregate["fact_preservation"])
         self.assertIn("pivot", aggregate["fact_preservation"])
+        self.assertIn("english_intermediate", aggregate["fact_preservation"])
+        self.assertIn("reference", aggregate["fact_preservation"])
         self.assertEqual(len(aggregate["representative_cases"]), 1)
 
 

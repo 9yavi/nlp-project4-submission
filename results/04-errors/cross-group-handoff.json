@@ -2,14 +2,17 @@
   "purpose": "M4 route trace and fact-preservation handoff",
   "owner": "M4",
   "direction": "uzn_Latn → kaz_Cyrl",
-  "source_records": "tests/fixtures/translations.jsonl",
-  "source_sha256": "9d991a72d6025bdbcd05b1a7e9e18dc1e821bc9807bd8db87e6743ca5cc309c5",
-  "manifest": null,
+  "evidence_status": "real_forward_held_out",
+  "source_records": "Protected M1 handoff: M1-forward-devtest-1012.tar.gz.enc",
+  "source_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
+  "archive_sha256": "a21c46910b7ed2bd2153dd3392be88753e7ec5e74da95dafd40afe5d38bc8e69",
+  "manifest": "results/02-data/frozen-devtest.json",
   "analysis": "results/04-errors/analysis.json",
   "cases": "results/04-errors/cases.jsonl",
   "requirements": [
-    "Preserve stable IDs and source/candidate/reference text.",
-    "Do not replace fact-loss counts with automatic model-quality claims.",
-    "Review representative cases with bilingual annotators."
+    "Keep restricted source and generated sentence text in the authorized local handoff.",
+    "Do not present heuristic fact-preservation rates as human or corpus fact accuracy.",
+    "Use stable held-out IDs for M3/M5 reconciliation.",
+    "Treat selected examples as illustrations, not prevalence estimates."
   ]
 }
