@@ -91,6 +91,7 @@ The hand-written test fixture checks the translation output format. Use a benchm
 | [tests/](tests/) | Offline tests, training file integrity and synthetic fixtures |
 | [scripts/](scripts/) | Submission and local full-matrix validation |
 | requirements.txt | Pinned forward environment |
+| [LICENSE](LICENSE) | MIT for original Team Wolves code. The [Wikimedia data](data/README.md) retains CC BY-SA 4.0. Model weights and third-party benchmarks retain their own terms. |
 | .github/workflows/checks.yml | Clean checkout and offline test commands |
 | .gitignore and .gitattributes | Exclude private runs and preserve exact training file bytes |
 
