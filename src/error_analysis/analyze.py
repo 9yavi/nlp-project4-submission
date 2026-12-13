@@ -10,23 +10,36 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import unicodedata
 from collections import Counter
 from pathlib import Path
-from typing import Iterable, Iterator, Mapping, Sequence
+from typing import Iterable, Mapping, Sequence
 
+from src.translate import BEAMS, MAX_NEW_TOKENS, MODEL, PIVOT, SEED
+
+ROOT = Path(__file__).resolve().parents[2]
+MODEL_REVISION = "f8d333a098d19b4fd9a8b18f94170487ad3f821d"
+FORWARD = "uzn_Latn → kaz_Cyrl"
+REVERSE = "kaz_Cyrl → uzn_Latn"
+DIRECTIONS = {
+    FORWARD: ("uzn_Latn", "kaz_Cyrl"),
+    REVERSE: ("kaz_Cyrl", "uzn_Latn"),
+}
+FIELDS = ("id", "source", "reference", "direct", "pivot_en", "pivot")
 
 NUMBER_RE = re.compile(
     r"(?<![\w])(?:[-+]?(?:\d+(?:[.,]\d+)*|\d+[.,]\d+)|"
-    r"\b(?:bir|ikki|uch|tort|to'rt|bes[h]?|olti|yetti|sakkiz|to'qqiz|o'n|one|two|three|four|five|six|seven|eight|nine|ten)\b)"
-,
-re.IGNORECASE,
+    r"\b(?:bir|ikki|uch|tort|to'rt|bes[h]?|olti|yetti|sakkiz|to'qqiz|o'n|"
+    r"eki|екі|бір|үш|төрт|бес|алты|жеті|сегіз|тоғыз|он|"
+    r"one|two|three|four|five|six|seven|eight|nine|ten)\b)",
+    re.IGNORECASE,
 )
 TIME_RE = re.compile(
     r"(?<!\w)(?:\d{1,2}:\d{2}(?:\s*(?:a\.?m\.?|p\.?m\.?|AM|PM))?|"
     r"\b\d{1,2}(?:-\d{1,2})?\s*(?:da|дан|де|та|at|AM|PM)\b)",
-re.IGNORECASE,
+    re.IGNORECASE,
 )
 TITLE_RE = re.compile(
     r"(?<!\w)(?:[A-ZА-ЯІӘӨҮҰҚҒҺЁ][\w'’-]*"
@@ -38,7 +51,11 @@ NUMBER_WORDS = {
     "three": "3", "tort": "4", "to'rt": "4", "four": "4",
     "bes": "5", "besh": "5", "five": "5", "olti": "6", "six": "6",
     "yetti": "7", "seven": "7", "sakkiz": "8", "eight": "8",
-    "to'qqiz": "9", "nine": "9", "o'n": "10", "ten": "10",
+    "to'qqiz": "9", "toqqiz": "9", "nine": "9",
+    "o'n": "10", "on": "10", "ten": "10",
+    "бір": "1", "бірі": "1", "eki": "2", "екі": "2", "үш": "3",
+    "төрт": "4", "бес": "5", "алты": "6", "жеті": "7", "сегіз": "8",
+    "тоғыз": "9", "он": "10",
 }
 
 
@@ -68,8 +85,7 @@ def normalize_fact_value(value: str) -> str:
         "э": "e", "ю": "yu", "я": "ya", "қ": "q", "ғ": "g", "ү": "u",
         "ұ": "u", "ө": "o", "ә": "a", "һ": "h",
     })
-    value = value.translate(transliteration)
-    return value
+    return value.translate(transliteration)
 
 
 def extract_facts(text: str) -> list[dict[str, str]]:
@@ -124,8 +140,11 @@ def build_facts_graph(record: Mapping[str, str]) -> dict:
         "pivot_en": record.get("pivot_en", ""),
         "pivot": record["pivot"],
     }
-    nodes = []
-    node_ids: set[str] = set()
+    nodes = [
+        {"id": f"role:{role}", "type": "text_role", "value": role}
+        for role in texts
+    ]
+    node_ids = {node["id"] for node in nodes}
     edges = []
     for role, text in texts.items():
         for fact in extract_facts(text):
@@ -133,7 +152,7 @@ def build_facts_graph(record: Mapping[str, str]) -> dict:
                 nodes.append(fact)
                 node_ids.add(fact["id"])
             edges.append({
-                "subject": role,
+                "subject": f"role:{role}",
                 "predicate": "mentions",
                 "object": fact["id"],
             })
@@ -142,6 +161,52 @@ def build_facts_graph(record: Mapping[str, str]) -> dict:
         "id": str(record["id"]),
         "nodes": nodes,
         "edges": edges,
+    }
+
+
+def compare_facts_graphs(source_graph: Mapping, candidate_graph: Mapping) -> dict:
+    """Compare explicit directed edges in manually annotated fact graphs."""
+    for label, graph in (("source", source_graph), ("candidate", candidate_graph)):
+        if not isinstance(graph, Mapping):
+            raise TypeError(f"{label} graph must be a mapping")
+        nodes = graph.get("nodes")
+        edges = graph.get("edges")
+        if not isinstance(nodes, list) or not isinstance(edges, list):
+            raise ValueError(f"{label} graph requires nodes and edges lists")
+        node_ids = {
+            node.get("id") for node in nodes
+            if isinstance(node, Mapping) and isinstance(node.get("id"), str)
+        }
+        if len(node_ids) != len(nodes):
+            raise ValueError(f"{label} graph nodes must have unique string IDs")
+        for edge in edges:
+            if (
+                not isinstance(edge, Mapping)
+                or not isinstance(edge.get("subject"), str)
+                or not isinstance(edge.get("predicate"), str)
+                or not isinstance(edge.get("object"), str)
+                or edge["subject"] not in node_ids
+                or edge["object"] not in node_ids
+            ):
+                raise ValueError(f"{label} graph has an invalid directed edge")
+
+    def edge_set(graph: Mapping) -> set[tuple[str, str, str]]:
+        return {
+            (edge["subject"], edge["predicate"], edge["object"])
+            for edge in graph["edges"]
+        }
+
+    source_edges = edge_set(source_graph)
+    candidate_edges = edge_set(candidate_graph)
+    preserved = source_edges & candidate_edges
+    return {
+        "source_relations": len(source_edges),
+        "candidate_relations": len(candidate_edges),
+        "preserved_relations": len(preserved),
+        "lost_relations": sorted(source_edges - candidate_edges),
+        "preservation_rate": (
+            round(len(preserved) / len(source_edges), 6) if source_edges else None
+        ),
     }
 
 
@@ -226,20 +291,40 @@ def read_records(path: Path) -> list[dict]:
                 raise ValueError(f"{path}:{line_number}: invalid JSON") from exc
             if not isinstance(record, dict):
                 raise ValueError(f"{path}:{line_number}: expected a JSON object")
-            record_id = record.get("id")
-            if not isinstance(record_id, str) or not record_id.strip():
-                raise ValueError(f"{path}:{line_number}: id must be a nonempty string")
+            for field in FIELDS:
+                if not isinstance(record.get(field), str):
+                    raise ValueError(
+                        f"{path}:{line_number}: {field} must be a string"
+                    )
+            for field in ("id", "source", "reference"):
+                if not record[field].strip():
+                    raise ValueError(
+                        f"{path}:{line_number}: {field} must be nonempty"
+                    )
+            record_id = record["id"]
             if record_id in seen:
                 raise ValueError(f"{path}:{line_number}: duplicate ID {record_id}")
             seen.add(record_id)
-            if not isinstance(record.get("pivot"), str):
-                raise ValueError(f"{path}:{line_number}: pivot must be a string")
-            if not isinstance(record.get("direct"), str):
-                raise ValueError(f"{path}:{line_number}: direct must be a string")
             records.append(record)
     if not records:
         raise ValueError(f"{path}: no translation records")
     return records
+
+
+def validate_paired_directions(
+    forward_records: Sequence[Mapping[str, str]],
+    reverse_records: Sequence[Mapping[str, str]],
+) -> None:
+    """Verify reverse inputs are the exact source/reference swap in frozen order."""
+    forward_ids = [record["id"] for record in forward_records]
+    reverse_ids = [record["id"] for record in reverse_records]
+    if forward_ids != reverse_ids:
+        raise ValueError("forward and reverse IDs must match exactly in the same order")
+    for forward, reverse in zip(forward_records, reverse_records):
+        if reverse["source"] != forward["reference"]:
+            raise ValueError(f"{forward['id']}: reverse source does not match forward reference")
+        if reverse["reference"] != forward["source"]:
+            raise ValueError(f"{forward['id']}: reverse reference does not match forward source")
 
 
 def analyze_records(records: Sequence[Mapping[str, str]], direction: str | None = None) -> dict:
@@ -284,72 +369,311 @@ def analyze_records(records: Sequence[Mapping[str, str]], direction: str | None 
 
 
 def _write_jsonl(path: Path, rows: Iterable[Mapping]) -> None:
-    with path.open("w", encoding="utf-8") as stream:
+    absolute = _absolute_without_symlinks(path)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(absolute, flags, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
         for row in rows:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def _write_text(path: Path, text: str) -> None:
+    absolute = _absolute_without_symlinks(path)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(absolute, flags, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+        stream.write(text)
+
+
+def _absolute_without_symlinks(path: Path) -> Path:
+    absolute = Path(os.path.abspath(Path(path).expanduser()))
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        if os.path.lexists(current) and current.is_symlink():
+            raise ValueError(f"symlink paths are not allowed: {path}")
+    return absolute
+
+
+def _ensure_public_directory(path: Path) -> Path:
+    absolute = _absolute_without_symlinks(path)
+    try:
+        absolute.relative_to(ROOT)
+    except ValueError as exc:
+        raise ValueError("public output directory must be inside the submission checkout") from exc
+    absolute.mkdir(parents=True, exist_ok=True)
+    if not absolute.is_dir():
+        raise ValueError("public output path must be a directory")
+    return absolute
+
+
+def _ensure_private_directory(path: Path) -> Path:
+    absolute = _absolute_without_symlinks(path)
+    roots = [ROOT]
+    team_repo = ROOT.parent / "nlp-project4-mt"
+    if team_repo.exists():
+        roots.append(team_repo.resolve())
+    if any((ancestor / ".git").exists() for ancestor in absolute.parents):
+        raise ValueError(
+            "private traces must be outside both repository checkouts and all Git checkouts"
+        )
+    for repo_root in roots:
+        try:
+            absolute.relative_to(repo_root)
+        except ValueError:
+            continue
+        raise ValueError(
+            "private traces must be outside both repository checkouts and all Git checkouts"
+        )
+    absolute.mkdir(parents=True, exist_ok=True)
+    if not absolute.is_dir():
+        raise ValueError("private trace path must be a directory")
+    return absolute
+
+
+def _validate_run_metadata(
+    settings: Mapping,
+    records: Sequence[Mapping[str, str]],
+    direction: str,
+    manifest_digest: str,
+    input_digest: str,
+    manifest: Mapping | None = None,
+) -> None:
+    source_lang, target_lang = DIRECTIONS[direction]
+    expected = {
+        "source_lang": source_lang,
+        "target_lang": target_lang,
+        "pivot_lang": PIVOT,
+        "model": MODEL,
+        "model_revision": MODEL_REVISION,
+        "split": "devtest",
+        "sentence_pairs": len(records),
+        "frozen_manifest_sha256": manifest_digest,
+        "seed": SEED,
+        "num_beams": BEAMS,
+        "max_new_tokens": MAX_NEW_TOKENS,
+        "do_sample": False,
+    }
+    for field, value in expected.items():
+        if settings.get(field) != value:
+            raise ValueError(f"run settings mismatch for {field}")
+    if settings.get("output_sha256") != input_digest:
+        raise ValueError("run settings output SHA-256 does not match the translations")
+    if settings.get("ids") is not None and settings.get("ids") != [
+        row["id"] for row in records
+    ]:
+        raise ValueError("run settings IDs differ from translations or frozen order")
+    if settings.get("direction") not in (None, "forward", "reverse"):
+        raise ValueError("run settings have an unsupported direction")
+    if settings.get("direction") is not None and settings["direction"] != (
+        "forward" if direction == FORWARD else "reverse"
+    ):
+        raise ValueError("run settings direction does not match the requested direction")
+    if manifest is not None:
+        for field in ("dataset", "dataset_revision"):
+            if not isinstance(manifest.get(field), str) or settings.get(field) != manifest[field]:
+                raise ValueError(f"run settings mismatch for frozen {field}")
+
+
+def _safe_summary(
+    records: Sequence[Mapping[str, str]],
+    direction: str,
+    input_digest: str,
+    manifest_digest: str | None,
+    settings_digest: str | None,
+    case_limit: int,
+) -> tuple[dict, list[dict]]:
+    analyzed = [analyze_record(record, direction) for record in records]
+    route_names = ("direct", "english_intermediate", "pivot", "reference")
+    routes = {}
+    for route in route_names:
+        source_facts = sum(
+            item["fact_preservation"][route]["source_facts"] for item in analyzed
+        )
+        preserved = sum(
+            len(item["fact_preservation"][route]["preserved_fact_ids"])
+            for item in analyzed
+        )
+        routes[route] = {
+            "detected_source_facts": source_facts,
+            "preserved_detected_facts": preserved,
+            "heuristic_overlap": (
+                round(preserved / source_facts, 6) if source_facts else None
+            ),
+            "empty_outputs": sum(
+                not record[
+                    "pivot_en" if route == "english_intermediate" else route
+                ].strip()
+                for record in records
+            ),
+        }
+    classes = Counter(item["classification"] for item in analyzed)
+    ranked = sorted(
+        analyzed,
+        key=lambda item: (
+            len(item["fact_preservation"]["direct"]["lost_fact_ids"])
+            + len(item["fact_preservation"]["pivot"]["lost_fact_ids"]),
+            len(item["fact_preservation"]["direct"]["lost_fact_ids"]),
+            item["id"],
+        ),
+        reverse=True,
+    )
+    safe_candidates = [
+        {
+            "id": item["id"],
+            "classification": item["classification"],
+            "detected_source_facts": item["fact_preservation"]["direct"]["source_facts"],
+            "direct_preserved_facts": len(
+                item["fact_preservation"]["direct"]["preserved_fact_ids"]
+            ),
+            "pivot_preserved_facts": len(
+                item["fact_preservation"]["pivot"]["preserved_fact_ids"]
+            ),
+        }
+        for item in ranked[:case_limit]
+    ]
+    summary = {
+        "schema_version": 1,
+        "extractor_version": 2,
+        "evidence_status": "held_out" if manifest_digest else "fixture_or_development",
+        "direction": direction,
+        "sentence_pairs": len(records),
+        "input_sha256": input_digest,
+        "manifest_sha256": manifest_digest,
+        "settings_sha256": settings_digest,
+        "fact_preservation": routes,
+        "classifications": dict(sorted(classes.items())),
+        "method": {
+            "facts": (
+                "Normalized Arabic numerals, selected Uzbek/English/Kazakh number "
+                "words, time expressions and title-cased spans."
+            ),
+            "preservation": "Exact normalized source/candidate fact-ID overlap.",
+            "limitations": (
+                "Heuristic overlap is not semantic fact accuracy. It misses relations, "
+                "morphology and variant spellings; reference overlap is a diagnostic "
+                "baseline, not a quality ceiling."
+            ),
+        },
+        "candidate_selection": (
+            "Top case_limit by combined direct+pivot detected fact-loss count, "
+            "then direct loss count, then descending ID; selected IDs are for review only."
+        ),
+    }
+    return summary, safe_candidates
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("translations", type=Path)
-    parser.add_argument("--direction", help="Human-readable route direction")
+    parser.add_argument("--direction", choices=tuple(DIRECTIONS), required=True)
     parser.add_argument("--case-limit", type=int, default=20)
-    parser.add_argument("--output-dir", type=Path, default=Path("results/04-errors"))
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=ROOT / "results/04-errors",
+        help="Safe aggregate output directory inside the submission checkout.",
+    )
     parser.add_argument("--manifest", type=Path, help="Optional frozen manifest to validate IDs")
+    parser.add_argument("--settings", type=Path, help="Run sidecar required with a manifest")
+    parser.add_argument(
+        "--paired-forward",
+        type=Path,
+        help="Required for reverse analysis to validate source/reference swaps.",
+    )
+    parser.add_argument(
+        "--private-output-dir",
+        type=Path,
+        help="Optional explicit private directory outside both repositories for raw traces.",
+    )
     args = parser.parse_args()
     if args.case_limit < 1:
         parser.error("--case-limit must be positive")
 
     try:
-        records = read_records(args.translations)
+        translations_path = _absolute_without_symlinks(args.translations)
         if args.manifest:
-            manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+            args.manifest = _absolute_without_symlinks(args.manifest)
+        if args.settings:
+            args.settings = _absolute_without_symlinks(args.settings)
+        if args.paired_forward:
+            args.paired_forward = _absolute_without_symlinks(args.paired_forward)
+        if args.direction == REVERSE and args.paired_forward is None:
+            raise ValueError("--paired-forward is required for reverse analysis")
+        if args.direction == FORWARD and args.paired_forward is not None:
+            raise ValueError("--paired-forward only applies to reverse analysis")
+        records = read_records(translations_path)
+        if args.paired_forward:
+            validate_paired_directions(read_records(args.paired_forward), records)
+        input_digest = hashlib.sha256(translations_path.read_bytes()).hexdigest()
+        manifest_digest = None
+        if args.manifest:
+            manifest_raw = args.manifest.read_bytes()
+            manifest = json.loads(manifest_raw.decode("utf-8"))
             if not isinstance(manifest, dict):
                 raise ValueError("manifest must be a JSON object")
-            if manifest.get("ids") != [row["id"] for row in records]:
+            expected_ids = manifest.get("ids")
+            if (
+                manifest.get("split") != "devtest"
+                or not isinstance(expected_ids, list)
+                or any(not isinstance(item, str) or not item for item in expected_ids)
+                or len(set(expected_ids)) != len(expected_ids)
+                or expected_ids != [row["id"] for row in records]
+            ):
                 raise ValueError("translation IDs differ from the frozen manifest or order")
+            if not isinstance(manifest.get("dataset"), str) or not isinstance(
+                manifest.get("dataset_revision"), str
+            ):
+                raise ValueError("frozen manifest must pin dataset and revision")
+            manifest_digest = hashlib.sha256(manifest_raw).hexdigest()
+            if args.settings is None:
+                raise ValueError("--settings is required when validating a frozen manifest")
+            settings_raw = args.settings.read_bytes()
+            settings = json.loads(settings_raw.decode("utf-8"))
+            if not isinstance(settings, dict):
+                raise ValueError("run settings must be a JSON object")
+            _validate_run_metadata(
+                settings,
+                records,
+                args.direction,
+                manifest_digest,
+                input_digest,
+                manifest,
+            )
+            settings_digest = hashlib.sha256(settings_raw).hexdigest()
+        else:
+            if args.settings:
+                raise ValueError("--settings requires --manifest")
+            settings_digest = None
 
-        result = analyze_records(records, args.direction)
-        result["source_sha256"] = hashlib.sha256(args.translations.read_bytes()).hexdigest()
-        result["method"] = {
-            "facts": "De-duplicated normalized numbers, time expressions and title-cased names.",
-            "preservation": "Exact normalized fact-ID overlap between source and candidate.",
-            "limitations": "Coverage is heuristic, not complete semantic fact extraction.",
-        }
-        result["representative_cases"] = result["representative_cases"][:args.case_limit]
-
-        args.output_dir.mkdir(parents=True, exist_ok=True)
-        (args.output_dir / "analysis.json").write_text(
-            json.dumps(result, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
+        output_dir = _ensure_public_directory(args.output_dir)
+        summary, candidates = _safe_summary(
+            records,
+            args.direction,
+            input_digest,
+            manifest_digest,
+            settings_digest,
+            args.case_limit,
         )
-        _write_jsonl(
-            args.output_dir / "cases.jsonl",
-            result["representative_cases"],
+        _write_text(
+            output_dir / "analysis.json",
+            json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
         )
-        handoff = {
-            "purpose": "M4 route trace and fact-preservation handoff",
-            "owner": "M4",
-            "direction": args.direction,
-            "source_records": str(args.translations),
-            "source_sha256": result["source_sha256"],
-            "manifest": str(args.manifest) if args.manifest else None,
-            "analysis": str(args.output_dir / "analysis.json"),
-            "cases": str(args.output_dir / "cases.jsonl"),
-            "requirements": [
-                "Preserve stable IDs and source/candidate/reference text.",
-                "Do not replace fact-loss counts with automatic model-quality claims.",
-                "Review representative cases with bilingual annotators.",
-            ],
-        }
-        (args.output_dir / "cross-group-handoff.json").write_text(
-            json.dumps(handoff, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        print(
-            f"Wrote {len(records)} analyzed records to "
-            f"{args.output_dir / 'analysis.json'}"
-        )
+        _write_jsonl(output_dir / "candidate-ids.jsonl", candidates)
+        if args.private_output_dir:
+            private_dir = _ensure_private_directory(args.private_output_dir)
+            _write_jsonl(
+                private_dir / "traces.jsonl",
+                (
+                    analyze_record(record, args.direction)
+                    for record in records
+                ),
+            )
+        print(f"Wrote safe M4 summary for {len(records)} records.")
     except (OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
 

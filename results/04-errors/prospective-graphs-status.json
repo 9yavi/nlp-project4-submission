@@ -1,0 +1,36 @@
+{
+  "status": "prepared_graph_design_translation_blocked",
+  "created_at": "2026-12-13T09:57:56Z",
+  "scope": "Prospective graph-bonus design; these graphs are authored before any translation and are not FLORES+ observations.",
+  "directions": [
+    {
+      "direction": "uzn_Latn → kaz_Cyrl",
+      "source_facts": {
+        "entities": ["sender", "parcel", "recipient"],
+        "properties": [{"entity": "parcel", "property": "quantity", "value": "3"}],
+        "relations": [
+          {"subject": "sender", "predicate": "sent", "object": "parcel"},
+          {"subject": "parcel", "predicate": "delivered_to", "object": "recipient"}
+        ]
+      },
+      "translation_status": "pending_pinned_NLLB_run_and_bilingual_source_rendering"
+    },
+    {
+      "direction": "kaz_Cyrl → uzn_Latn",
+      "source_facts": {
+        "entities": ["meeting", "participant"],
+        "properties": [{"entity": "meeting", "property": "start_time", "value": "14:30"}],
+        "relations": [
+          {"subject": "meeting", "predicate": "includes", "object": "participant"}
+        ]
+      },
+      "translation_status": "pending_authorized_reverse_input_runtime_and_bilingual_source_rendering"
+    }
+  ],
+  "blockers": [
+    "The current environment has no PyTorch or Transformers installation and no available local NLLB checkpoint.",
+    "Uzbek and Kazakh source renderings need bilingual review before model generation.",
+    "The original reverse baseline is not present locally."
+  ],
+  "next_action": "Use the pinned NLLB checkpoint, beam and seed settings after the M2 reverse handoff and bilingual review are available; retain timestamped raw outputs outside Git."
+}

@@ -1,18 +1,37 @@
 {
-  "purpose": "M4 route trace and fact-preservation handoff",
+  "purpose": "M4 route trace, case review, and fact-graph handoff",
   "owner": "M4",
-  "direction": "uzn_Latn → kaz_Cyrl",
-  "evidence_status": "real_forward_held_out",
-  "source_records": "Protected M1 handoff: M1-forward-devtest-1012.tar.gz.enc",
-  "source_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
-  "archive_sha256": "a21c46910b7ed2bd2153dd3392be88753e7ec5e74da95dafd40afe5d38bc8e69",
-  "manifest": "results/02-data/frozen-devtest.json",
-  "analysis": "results/04-errors/analysis.json",
-  "cases": "results/04-errors/cases.jsonl",
-  "requirements": [
-    "Keep restricted source and generated sentence text in the authorized local handoff.",
-    "Do not present heuristic fact-preservation rates as human or corpus fact accuracy.",
-    "Use stable held-out IDs for M3/M5 reconciliation.",
-    "Treat selected examples as illustrations, not prevalence estimates."
+  "forward": {
+    "direction": "uzn_Latn → kaz_Cyrl",
+    "input_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
+    "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+    "analysis": "results/04-errors/analysis.json",
+    "cases": "results/04-errors/cases.jsonl",
+    "bilingual_review": "pending"
+  },
+  "reverse": {
+    "direction": "kaz_Cyrl → uzn_Latn",
+    "status": "blocked_missing_authorized_input",
+    "details": "results/04-errors/reverse/status.json",
+    "owner_next_action": "M2 / Abdulrahman to privately share original 1,012-row NLLB JSONL and settings sidecar."
+  },
+  "m3_reconciliation": {
+    "status": "pending",
+    "next_action": "Obtain blind-reviewed M3 flags, then reconcile by direction and stable ID without revealing hidden mappings."
+  },
+  "prospective_fact_graphs": {
+    "status": "prepared_design_only_translation_blocked",
+    "details": "results/04-errors/prospective-graphs-status.json"
+  },
+  "language_neutral_exchange": {
+    "status": "test_prepared_partner_exchange_pending",
+    "test": "results/04-errors/exchange-test.json",
+    "scorer": "python3 -m src.error_analysis.exchange",
+    "next_action": "Adham to coordinate another group, receive its original examples and return graphs, then run and record the real exchange."
+  },
+  "sharing_requirements": [
+    "Keep full benchmark text, raw graph labels, hidden mappings and blind keys in authorized private storage.",
+    "Treat checked examples as illustrations and heuristic overlap as a detector diagnostic only.",
+    "Do not claim reverse, bilingual, M3, prospective-graph or external-exchange evidence until verified."
   ]
 }

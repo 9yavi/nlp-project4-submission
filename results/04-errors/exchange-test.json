@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "test_id": "wolves-language-neutral-fact-graph-v1",
+  "status": "prepared_not_exchanged",
+  "instructions": "Partner annotates entities, properties and directed relations from its own original examples, then provides direct and pivot candidate graphs using the returned-evidence schema. Do not send FLORES+ text.",
+  "scoring": "Exact directed-edge overlap per route. Report source relation count, candidate count, preserved edges, lost edges and abstain on ambiguous equivalence.",
+  "examples": [
+    {
+      "id": "parcel-event",
+      "source_graph": {
+        "nodes": [
+          {"id": "sender", "type": "person"},
+          {"id": "parcel", "type": "object"},
+          {"id": "recipient", "type": "person"},
+          {"id": "quantity-3", "type": "quantity", "value": "3"}
+        ],
+        "edges": [
+          {"subject": "sender", "predicate": "sent", "object": "parcel"},
+          {"subject": "parcel", "predicate": "delivered_to", "object": "recipient"},
+          {"subject": "parcel", "predicate": "quantity", "object": "quantity-3"}
+        ]
+      }
+    },
+    {
+      "id": "appointment-event",
+      "source_graph": {
+        "nodes": [
+          {"id": "meeting", "type": "event"},
+          {"id": "participant", "type": "person"},
+          {"id": "time-14-30", "type": "time", "value": "14:30"}
+        ],
+        "edges": [
+          {"subject": "meeting", "predicate": "starts_at", "object": "time-14-30"},
+          {"subject": "meeting", "predicate": "includes", "object": "participant"}
+        ]
+      }
+    }
+  ],
+  "returned_evidence_schema": {
+    "schema_version": 1,
+    "examples": [
+      {
+        "id": "parcel-event",
+        "systems": {
+          "direct": {"nodes": [], "edges": []},
+          "pivot": {"nodes": [], "edges": []}
+        }
+      }
+    ]
+  },
+  "reproduction": "python3 -m src.error_analysis.exchange results/04-errors/exchange-test.json /path/to/partner-return.json"
+}

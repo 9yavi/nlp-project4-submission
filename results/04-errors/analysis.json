@@ -1,54 +1,49 @@
 {
-  "evidence_status": "real_forward_held_out",
+  "schema_version": 1,
+  "extractor_version": 2,
+  "evidence_status": "held_out",
   "direction": "uzn_Latn → kaz_Cyrl",
   "sentence_pairs": 1012,
-  "source_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
+  "input_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
   "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
-  "archive_sha256": "a21c46910b7ed2bd2153dd3392be88753e7ec5e74da95dafd40afe5d38bc8e69",
   "settings_sha256": "d04ee4cd84d6c06eac02efe13da2e6f6cc5d03358f5d9c382d6e79de08703440",
   "fact_preservation": {
     "direct": {
-      "source_facts": 2338,
-      "preserved_facts": 651,
-      "preservation_rate": 0.278443
+      "detected_source_facts": 2338,
+      "preserved_detected_facts": 770,
+      "heuristic_overlap": 0.329341,
+      "empty_outputs": 0
     },
     "english_intermediate": {
-      "source_facts": 2338,
-      "preserved_facts": 546,
-      "preservation_rate": 0.233533
+      "detected_source_facts": 2338,
+      "preserved_detected_facts": 548,
+      "heuristic_overlap": 0.234388,
+      "empty_outputs": 0
     },
     "pivot": {
-      "source_facts": 2338,
-      "preserved_facts": 562,
-      "preservation_rate": 0.240376
+      "detected_source_facts": 2338,
+      "preserved_detected_facts": 676,
+      "heuristic_overlap": 0.289136,
+      "empty_outputs": 0
     },
     "reference": {
-      "source_facts": 2338,
-      "preserved_facts": 613,
-      "preservation_rate": 0.26219
+      "detected_source_facts": 2338,
+      "preserved_detected_facts": 726,
+      "heuristic_overlap": 0.310522,
+      "empty_outputs": 0
     }
+  },
+  "classifications": {
+    "different_fact_loss": 7,
+    "direct_preserved_more": 117,
+    "matched_fact_loss": 782,
+    "no_detected_fact_loss": 58,
+    "pivot_preserved_more": 48
   },
   "method": {
-    "facts": "De-duplicated normalized numbers, time expressions and title-cased names.",
-    "preservation": "Exact normalized fact-ID overlap between source and candidate.",
-    "limitations": "Heuristic coverage is incomplete. A reference score of 26.219% proves this metric cannot measure full fact preservation; it misses semantics, relations and morphology and is sensitive to script, name and span boundaries."
+    "facts": "Normalized Arabic numerals, selected Uzbek/English/Kazakh number words, time expressions and title-cased spans.",
+    "preservation": "Exact normalized source/candidate fact-ID overlap.",
+    "limitations": "Heuristic overlap is not semantic fact accuracy. It misses relations, morphology and variant spellings; reference overlap is a diagnostic baseline, not a quality ceiling."
   },
-  "checked_examples": [
-    {
-      "id": "571",
-      "kind": "preserved",
-      "short_gloss": "The source sends one copy to George Washington on July 6 and reads it to troops in New York on July 9.",
-      "preserved_facts": ["6 July", "9 July"],
-      "changed_or_uncertain_facts": ["10 August is present in the source and direct candidate but absent from the English intermediate and pivot candidate."],
-      "first_observed_change": "10 August is lost in the Uzbek→English hop; 6 July and 9 July survive the English hop and pivot output."
-    },
-    {
-      "id": "230",
-      "kind": "changed_or_omitted",
-      "short_gloss": "The program starts at 8:30 local time, corresponding to 15:00 UTC.",
-      "preserved_facts": ["8:30 local time"],
-      "changed_or_uncertain_facts": ["15:00 UTC"],
-      "first_observed_change": "15:00 UTC is present in the English intermediate but absent from the pivot; direct output also omits it."
-    }
-  ]
+  "candidate_selection": "Top case_limit by combined direct+pivot detected fact-loss count, then direct loss count, then descending ID; selected IDs are for review only."
 }

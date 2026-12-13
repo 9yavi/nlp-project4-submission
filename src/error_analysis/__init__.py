@@ -4,7 +4,9 @@ __all__ = [
     "analyze_record",
     "analyze_records",
     "build_facts_graph",
+    "compare_facts_graphs",
     "extract_facts",
+    "validate_paired_directions",
 ]
 
 

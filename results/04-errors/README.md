@@ -1,81 +1,198 @@
 # Task 04: Error analysis and fact preservation
 
-M4 uses stable IDs to compare the source, target reference, direct hypothesis,
-English intermediate and pivot hypothesis. It publishes no restricted sentence
-text and keeps raw paired translations in the team-approved local data channel.
+M4 traces the original NLLB direct and English-pivot outputs by frozen ID. Full
+source, reference, hypothesis and graph traces remain in authorized private
+storage. The checked-in `analysis.json`, `candidate-ids.jsonl`, `cases.jsonl`,
+and handoff files contain aggregate or short, hand-inspected case observations
+only; no full benchmark sentence is published. Independent bilingual review
+remains pending.
 
-## Method
+## Reproduce a safe aggregate
 
-The Facts Graph is an explicit, deterministic trace:
-
-- `number`: digits and a small set of Uzbek/English number words
-- `time`: clock and locative-time expressions
-- `name`: title-cased words as a conservative person/place/name probe
-- An edge links each role (`source`, `reference`, `direct`, `pivot_en`, or
-  `pivot`) to the fact nodes found in that text.
-
-Preservation is exact normalized overlap with the source. It is a fact-presence
-diagnostic, not a complete semantic judgment: two spellings can be names or
-ordinary words, and some relations or reversals need bilingual review.
-
-## Reproduction
-
-Run M4 after M2/M1 has produced a JSONL record for every frozen ID:
+The CLI validates the six required string fields, unique IDs, frozen order,
+direction-specific run settings and file hashes. Empty hypotheses remain in the
+denominator and are counted. The public output contains aggregates and candidate
+IDs only. It never writes raw sentences, fact-node labels, local file paths, or
+graph traces to the checkout. It does not overwrite the human-reviewed
+`cases.jsonl`.
 
 ```sh
-python3 -m src.error_analysis.analyze runs/devtest-1012.jsonl \
+FWD=/path/to/authorized/devtest-1012.jsonl
+FWD_SETTINGS=/path/to/authorized/devtest-1012.settings.json
+REV=/path/to/authorized/nllb-devtest-1012.jsonl
+REV_SETTINGS=/path/to/authorized/nllb-devtest-1012.settings.json
+PRIVATE=/path/to/private/m4-output
+
+python3 -m src.error_analysis.analyze "$FWD" \
   --direction "uzn_Latn → kaz_Cyrl" \
   --manifest results/02-data/frozen-devtest.json \
-  --output-dir results/04-errors
+  --settings "$FWD_SETTINGS" \
+  --output-dir results/04-errors \
+  --private-output-dir "$PRIVATE/forward"
+
+python3 -m src.error_analysis.analyze "$REV" \
+  --direction "kaz_Cyrl → uzn_Latn" \
+  --manifest results/02-data/frozen-devtest.json \
+  --settings "$REV_SETTINGS" \
+  --paired-forward "$FWD" \
+  --output-dir results/04-errors/reverse \
+  --private-output-dir "$PRIVATE/reverse"
 ```
 
-For Kazakh → Uzbek, substitute the reverse JSONL and direction label.
+`--paired-forward` is required for reverse runs and verifies the exact
+source/reference swap by frozen ID. `--private-output-dir` is optional, but
+when supplied it must be explicit,
+outside both repository checkouts, and contain no symlinked path components.
+Raw detail is written only there. Safe aggregate output must remain within this
+submission checkout; symlinked output components/files are rejected. The
+included forward run used the first command with output in `results/04-errors`;
+the private traces are not committed.
+
+## Forward held-out evidence
+
+Provenance: M1 encrypted archive SHA-256
+`a21c46910b7ed2bd2153dd3392be88753e7ec5e74da95dafd40afe5d38bc8e69`; extracted
+paired JSONL SHA-256
+`c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48`; settings
+SHA-256 `d04ee4cd84d6c06eac02efe13da2e6f6cc5d03358f5d9c382d6e79de08703440`;
+frozen manifest SHA-256
+`f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91`. All 1,012
+rows were checked in frozen order with zero duplicate IDs and zero empty direct,
+English-intermediate or pivot outputs.
+
+The run used `facebook/nllb-200-distilled-600M` revision
+`f8d333a098d19b4fd9a8b18f94170487ad3f821d`, FLORES+ revision
+`286d1e920e5ad8cf3a5bbbb5baac111d13d082de`, seed 42, four beams, 128 maximum
+new tokens, deterministic decoding, CPU float32 and batch size 8.
+
+| Route/text | Current extractor v2: overlap with source facts |
+| --- | ---: |
+| Direct | 770 / 2,338 (32.9341%) |
+| English intermediate | 548 / 2,338 (23.4388%) |
+| Pivot | 676 / 2,338 (28.9136%) |
+| Human reference | 726 / 2,338 (31.0522%) |
+
+These are heuristic overlaps, **not translation or fact-preservation accuracy**.
+The reference itself overlaps only 30.45% under v2, so the extraction plainly
+misses valid correspondences. It counts normalized numbers, selected Uzbek,
+English and Kazakh number words, clock forms, and title-cased spans. It misses
+relations, morphology and many spellings; exact normalization can also miss or
+falsely join transliterations, names, compounds and units. A clock can be
+counted both as a time span and as its component numbers. It does not cover
+all number-word inflections, ordinals, fractions, calendar expressions, or
+lowercase/non-title-cased names.
+
+### Extractor compatibility note
+
+The earlier implementation did not recognize Kazakh Cyrillic number words and
+did not canonicalize Uzbek apostrophe spellings for “nine” and “ten”. Under that
+v1 extractor, the regression totals were Direct 651, English 546, Pivot 562 and
+Reference 613, each out of 2,338. V2 adds a small Kazakh number-word map and
+normalizes those Uzbek apostrophe variants. Reprocessing the identical input
+changed preserved counts by +119 Direct, +2 English, +114 Pivot and +113
+Reference; source-fact denominators stayed 2,338. This is a method change, not
+new translation evidence. The checked-in `analysis.json` is v2. Do not compare
+v1/v2 totals as if the metric were unchanged, and do not report either as
+semantic accuracy or corpus error frequency.
+
+## Forward case traces (bilingual review pending)
+
+The examples are retrospective checks of existing outputs, selected to trace
+facts through the available route, not a random sample. ID 43 is a retained
+quantity, ID 571 contrasts an English-hop event deletion with Direct, ID 230
+isolates an English-to-target time deletion, and ID 0 is a candidate lexical
+category shift. Observations in
+[`cases.jsonl`](cases.jsonl) intentionally summarize rather than reproduce the
+restricted sentences.
+
+| ID | Trace | First changed hop | Status |
+| --- | --- | --- | --- |
+| 0 | A four-month-old mouse is rendered as a cat. | Direct Uzbek→Kazakh and English→Kazakh Pivot output. | Candidate lexical error; bilingual confirmation pending. |
+| 43 | The 600 Mbit/s throughput quantity is retained by reference, Direct, English and Pivot. | No detected change for this quantity. | Numeric observation high confidence; bilingual review pending. |
+| 571 | July 6 and 9 survive English and Pivot. A separate August 10 London delivery appears in Reference and Direct but disappears from English and Pivot. | Uzbek→English for the later delivery fact. | Date/event presence high confidence; bilingual review pending. |
+| 230 | Reference and English retain 15:00 UTC alongside 8:30 local time; Direct and Pivot omit the UTC time. | English→Kazakh in Pivot; Direct also omits it independently. | Numeric time observation high confidence; bilingual review pending. |
+
+The key error patterns observed in these checked examples are candidate lexical
+category substitution, deletion of a later event in the first hop, and deletion
+of a time conversion in the second hop, plus a shared direct-route omission.
+The lexical interpretation for ID 0 remains unverified pending bilingual
+review. These examples do not establish prevalence. Potential role, negation,
+script and morphology errors need separate bilingual annotation; the heuristic
+is not used to label them.
+
+## Reverse direction: blocked
+
+No authorized reverse output or settings sidecar was present in the submission
+or team repository or the inspected local handoff locations. The required
+artifacts are:
+
+- `runs/reverse/nllb-devtest-1012.jsonl`, SHA-256
+  `af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a`
+- `runs/reverse/nllb-devtest-1012.settings.json`
+
+Owner: M2 / Abdulrahman. Next action: share both files privately with M4.
+Then validate all six fields, the exact 1,012 frozen IDs and order, unique IDs,
+source/reference swaps, the reverse language tags, empty outputs and matching
+settings before running the command above. The status is recorded in
+[`reverse/status.json`](reverse/status.json); forward outputs are not used to
+simulate reverse predictions.
+
+If M2 needs to regenerate the original baseline, the repository runner is:
+
+```sh
+REV=286d1e920e5ad8cf3a5bbbb5baac111d13d082de
+python3 -m src.reverse.run --data-dir "$FLORES_EXPORTS" \
+  --dataset-revision "$REV" --split devtest --limit 0 \
+  --batch-size 8 --device cuda \
+  --output runs/reverse/nllb-devtest-1012.jsonl
+```
+
+The runner writes the matching `.settings.json` sidecar. Send both artifacts
+only through the authorized private handoff; do not commit them, attach them to
+a public PR, or substitute an adapted model.
+
+## Facts Graph and bonus handoffs
+
+Existing graphs are retrospective. `build_facts_graph` records detected text
+roles, facts and directed `mentions` edges. `compare_facts_graphs` separately
+scores manually annotated directed relations; it does not infer a fact graph
+from language. `prospective-graphs-status.json` records original fact designs
+before translation, but the prospective bilingual examples are blocked on the
+pinned model runtime/checkpoint and bilingual source review. No fresh model
+output or timestamped translation is claimed.
+
+The runnable language-neutral exchange package is
+[`exchange-test.json`](exchange-test.json), scored by:
+
+```sh
+python3 -m src.error_analysis.exchange \
+  results/04-errors/exchange-test.json /path/to/partner-return.json
+```
+
+The schema and scoring smoke test pass locally. **No partner exchange has been
+completed**: Adham must coordinate a real group, receive its original examples
+and return evidence, then run them with this command. Do not count the smoke
+test as an exchange. M3 flags and independent bilingual decisions are also not
+available in the checked-in workspace; they remain pending by direction and ID.
+
+## M5 slide-ready handoff
+
+| Direction | Case | Takeaway | First failing hop | Evidence/review |
+| --- | --- | --- | --- | --- |
+| Uzbek→Kazakh | 43 | Quantity retained in both routes. | None for selected fact. | `cases.jsonl`; bilingual review pending. |
+| Uzbek→Kazakh | 0 | Candidate mouse→cat category change; English intermediate still has mouse. | Direct and English→Kazakh. | `cases.jsonl`; bilingual confirmation pending. |
+| Uzbek→Kazakh | 571 | Dates 6/9 retained; separate Aug 10 delivery lost in English. | Uzbek→English. | `cases.jsonl`; bilingual review pending. |
+| Uzbek→Kazakh | 230 | 15:00 UTC retained by English, omitted by Pivot and Direct. | English→Kazakh; direct also loses it. | `cases.jsonl`; bilingual review pending. |
+| Kazakh→Uzbek | Pending | No checked reverse case until M2 handoff is available. | Unknown. | `reverse/status.json`; M2 action pending. |
+
+Use the numbers only as detector diagnostics, the examples only as illustrations,
+and label reverse results, bilingual review, M3 reconciliation, prospective
+graphs and external exchange as pending until evidence is returned.
+
+## Checks
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_*.py'
+python3 scripts/verify_submission.py
+git diff --check
 ```
-
-## Real held-out evidence
-
-The 1,012-row forward handoff was verified against the archive and extracted
-JSONL SHA-256 values declared in the protected M1 handoff. The archive is
-`M1-forward-devtest-1012.tar.gz.enc`, extracted JSONL is
-`c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48`, and the
-run settings are `d04ee4cd84d6c06eac02efe13da2e6f6cc5d03358f5d9c382d6e79de08703440`.
-No source, reference or generated sentence text is committed here.
-
-The current heuristic measured:
-
-| Route | Detected source facts preserved |
-| --- | ---: |
-| Direct | 651 / 2,338 (27.8443%) |
-| English intermediate | 546 / 2,338 (23.3533%) |
-| Pivot | 562 / 2,338 (24.0376%) |
-| Human-reference text | 613 / 2,338 (26.2190%) |
-
-The reference score of about 26.2% is below 100% and therefore demonstrates
-that this metric is not a reliable fact-preservation score. It counts normalized
-digits, clocks and title-cased spans, misses relations and morphology, splits
-some names or compounds, and cannot determine whether a transliteration or
-restatement is semantically equivalent. It must not be presented as frequency
-or as human-quality evidence.
-
-## Checked held-out examples
-
-1. **Preserved fact — ID `571`.** The source reports a 6 July dispatch and a
-   9 July reading to troops in New York. The English intermediate retains both
-   July dates, and the pivot retains both in Kazakh. This is a traceable success
-   across the English hop and into the pivot.
-2. **Changed/omitted fact — ID `230`.** The source gives 8:30 local time and
-   15:00 UTC. The English intermediate retains both, but the pivot outputs only
-   8:30 and omits 15:00. The error appears at the English→Kazakh pivot hop.
-   The direct output also omits 15:00, so direct-route loss and pivot-route loss
-   are not distinguishable by the heuristic alone.
-
-## Cross-group handoff
-
-M3 should receive the stable-ID cases, route labels and hidden mappings without
-changing M4's original text. M5 should cite aggregate route facts and explicitly
-label held-out versus fixture evidence. M2/M1 must provide aligned direct,
-reference and pivot records with no dropped IDs. M4 retains unresolved cases for
-human bilingual review and does not infer frequency from fixture examples.
