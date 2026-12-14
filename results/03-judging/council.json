@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-13T15:00:00+00:00",
+  "evidence_status": "pending_api_credentials_and_pilot",
+  "bonus": "Council of Judges",
+  "supported_providers": [
+    "openai",
+    "anthropic",
+    "gemini",
+    "openrouter",
+    "groq",
+    "jev",
+    "mock"
+  ],
+  "required_credentials_examples": [
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "GEMINI_API_KEY"
+  ],
+  "pilot_call_estimate": {
+    "sample_size_per_direction": 10,
+    "judges": 3,
+    "single_blind_calls_per_direction": 30,
+    "three_round_calls_per_direction": 90
+  },
+  "directions": {
+    "uzn_Latn → kaz_Cyrl": {
+      "status": "pending_api_credentials_and_pilot",
+      "completed_items": 0
+    },
+    "kaz_Cyrl → uzn_Latn": {
+      "status": "pending_api_credentials_and_pilot",
+      "completed_items": 0
+    }
+  },
+  "note": "Council orchestration, majority voting, pairwise Cohen's Kappa, and redundancy detection are verified offline with mock providers in tests/judging/test_council.py."
+}

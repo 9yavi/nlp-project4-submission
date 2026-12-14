@@ -1,0 +1,504 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-14T00:17:47.640527+00:00",
+  "evidence_status": "held_out",
+  "policy": "Cohen's Kappa is computed separately per direction over matched non-REVIEW decisions (direct, pivot, TIE). REVIEW is excluded as an abstention. Inter-reviewer Kappa is not calculated because one independent bilingual reviewer (reviewer_1) evaluated each direction.",
+  "directions": {
+    "uzn_Latn → kaz_Cyrl": {
+      "schema_version": 1,
+      "created_at": "2026-12-14T00:17:47.615807+00:00",
+      "evidence_status": "held_out",
+      "direction": "uzn_Latn → kaz_Cyrl",
+      "provenance": {
+        "judge": "isolated-workflow-agent (flash)",
+        "ai_journal_sha256": "ec249033db1a797cc88c7f99dfba92dc2b0776f2f85ebdddc0361e90378e93a7",
+        "human_decoded_sha256": "342b88cf9d9f224be8c21bf1ac536e83519d2abfac2f01915daaebff4526c924",
+        "blind_key_sha256": "50998d586db885878f3280b59997d06adbe456664df595df4c5c008733736bcb",
+        "human_reviewers": [
+          "reviewer_1"
+        ]
+      },
+      "alignment": {
+        "ai_item_count": 1012,
+        "human_item_count": 50,
+        "overlapping_item_count": 50,
+        "excluded_ai_only_count": 962,
+        "excluded_human_only_count": 0,
+        "reviewer_count": 1
+      },
+      "ai_vs_human": {
+        "total_items": 50,
+        "matched_decisions_count": 37,
+        "decided_fraction": 0.74,
+        "excluded_review_count": 13,
+        "review_breakdown": {
+          "ai_review_count": 13,
+          "human_review_count": 2,
+          "both_review_count": 2,
+          "excluded_review_ids": [
+            "18",
+            "53",
+            "83",
+            "424",
+            "479",
+            "623",
+            "655",
+            "727",
+            "743",
+            "815",
+            "827",
+            "874",
+            "923"
+          ]
+        },
+        "label_counts": {
+          "ai": {
+            "direct": 20,
+            "pivot": 13,
+            "TIE": 4,
+            "REVIEW": 13
+          },
+          "human": {
+            "direct": 22,
+            "pivot": 17,
+            "TIE": 9,
+            "REVIEW": 2
+          }
+        },
+        "confusion_matrix": {
+          "rows": "ai",
+          "cols": "human",
+          "labels": [
+            "direct",
+            "pivot",
+            "TIE"
+          ],
+          "counts": {
+            "direct": {
+              "direct": 17,
+              "pivot": 1,
+              "TIE": 2
+            },
+            "pivot": {
+              "direct": 0,
+              "pivot": 12,
+              "TIE": 1
+            },
+            "TIE": {
+              "direct": 0,
+              "pivot": 1,
+              "TIE": 3
+            }
+          }
+        },
+        "observed_agreement": 0.864865,
+        "expected_agreement": 0.398831,
+        "cohens_kappa": 0.775213,
+        "kappa_status": "defined",
+        "kappa_explanation": "Defined on 37 matched non-REVIEW decisions (p_o=0.864865, p_e=0.398831).",
+        "tie_handling": "TIE is counted as a valid decision; REVIEW is excluded as an abstention.",
+        "disagreement_count": 5,
+        "disagreements": [
+          {
+            "id": "43",
+            "ai_label": "direct",
+            "human_label": "TIE",
+            "disagreement_type": "direct_vs_TIE"
+          },
+          {
+            "id": "547",
+            "ai_label": "direct",
+            "human_label": "TIE",
+            "disagreement_type": "direct_vs_TIE"
+          },
+          {
+            "id": "558",
+            "ai_label": "TIE",
+            "human_label": "pivot",
+            "disagreement_type": "TIE_vs_pivot"
+          },
+          {
+            "id": "917",
+            "ai_label": "pivot",
+            "human_label": "TIE",
+            "disagreement_type": "pivot_vs_TIE"
+          },
+          {
+            "id": "993",
+            "ai_label": "direct",
+            "human_label": "pivot",
+            "disagreement_type": "direct_vs_pivot"
+          }
+        ]
+      },
+      "per_reviewer_vs_ai": {
+        "reviewer_1": {
+          "total_items": 50,
+          "matched_decisions_count": 37,
+          "decided_fraction": 0.74,
+          "excluded_review_count": 13,
+          "review_breakdown": {
+            "ai_review_count": 13,
+            "human_review_count": 2,
+            "both_review_count": 2,
+            "excluded_review_ids": [
+              "18",
+              "53",
+              "83",
+              "424",
+              "479",
+              "623",
+              "655",
+              "727",
+              "743",
+              "815",
+              "827",
+              "874",
+              "923"
+            ]
+          },
+          "label_counts": {
+            "ai": {
+              "direct": 20,
+              "pivot": 13,
+              "TIE": 4,
+              "REVIEW": 13
+            },
+            "human": {
+              "direct": 22,
+              "pivot": 17,
+              "TIE": 9,
+              "REVIEW": 2
+            }
+          },
+          "confusion_matrix": {
+            "rows": "ai",
+            "cols": "human",
+            "labels": [
+              "direct",
+              "pivot",
+              "TIE"
+            ],
+            "counts": {
+              "direct": {
+                "direct": 17,
+                "pivot": 1,
+                "TIE": 2
+              },
+              "pivot": {
+                "direct": 0,
+                "pivot": 12,
+                "TIE": 1
+              },
+              "TIE": {
+                "direct": 0,
+                "pivot": 1,
+                "TIE": 3
+              }
+            }
+          },
+          "observed_agreement": 0.864865,
+          "expected_agreement": 0.398831,
+          "cohens_kappa": 0.775213,
+          "kappa_status": "defined",
+          "kappa_explanation": "Defined on 37 matched non-REVIEW decisions (p_o=0.864865, p_e=0.398831).",
+          "tie_handling": "TIE is counted as a valid decision; REVIEW is excluded as an abstention.",
+          "disagreement_count": 5,
+          "disagreements": [
+            {
+              "id": "43",
+              "ai_label": "direct",
+              "human_label": "TIE",
+              "disagreement_type": "direct_vs_TIE"
+            },
+            {
+              "id": "547",
+              "ai_label": "direct",
+              "human_label": "TIE",
+              "disagreement_type": "direct_vs_TIE"
+            },
+            {
+              "id": "558",
+              "ai_label": "TIE",
+              "human_label": "pivot",
+              "disagreement_type": "TIE_vs_pivot"
+            },
+            {
+              "id": "917",
+              "ai_label": "pivot",
+              "human_label": "TIE",
+              "disagreement_type": "pivot_vs_TIE"
+            },
+            {
+              "id": "993",
+              "ai_label": "direct",
+              "human_label": "pivot",
+              "disagreement_type": "direct_vs_pivot"
+            }
+          ]
+        }
+      },
+      "inter_reviewer_agreement": {},
+      "human_evaluation": {
+        "reviewer_count": 1,
+        "reviewer_ids": [
+          "reviewer_1"
+        ],
+        "sample_size": 50,
+        "validated_assessments": 50,
+        "validation_errors": 0
+      },
+      "inter_reviewer_kappa": null,
+      "inter_reviewer_kappa_status": "not_applicable_single_reviewer"
+    },
+    "kaz_Cyrl → uzn_Latn": {
+      "schema_version": 1,
+      "created_at": "2026-12-14T00:17:47.640493+00:00",
+      "evidence_status": "held_out",
+      "direction": "kaz_Cyrl → uzn_Latn",
+      "provenance": {
+        "judge": "isolated-workflow-agent (flash)",
+        "ai_journal_sha256": "2b50f9c5dd4964e8a8701dea3df52be1c379d4a9ff4f34c95b612cf5f6f5210b",
+        "human_decoded_sha256": "4b5af2f0da10351217dd6001a331071480bb4afa1f47149db85e94374879a2f6",
+        "blind_key_sha256": "753e5a728568fb29f39d6e392f01d92e6095f835f6e8f1a130824d3252f90f31",
+        "human_reviewers": [
+          "reviewer_1"
+        ]
+      },
+      "alignment": {
+        "ai_item_count": 1012,
+        "human_item_count": 50,
+        "overlapping_item_count": 50,
+        "excluded_ai_only_count": 962,
+        "excluded_human_only_count": 0,
+        "reviewer_count": 1
+      },
+      "ai_vs_human": {
+        "total_items": 50,
+        "matched_decisions_count": 42,
+        "decided_fraction": 0.84,
+        "excluded_review_count": 8,
+        "review_breakdown": {
+          "ai_review_count": 8,
+          "human_review_count": 1,
+          "both_review_count": 1,
+          "excluded_review_ids": [
+            "83",
+            "435",
+            "513",
+            "601",
+            "690",
+            "735",
+            "746",
+            "858"
+          ]
+        },
+        "label_counts": {
+          "ai": {
+            "direct": 28,
+            "pivot": 11,
+            "TIE": 3,
+            "REVIEW": 8
+          },
+          "human": {
+            "direct": 27,
+            "pivot": 19,
+            "TIE": 3,
+            "REVIEW": 1
+          }
+        },
+        "confusion_matrix": {
+          "rows": "ai",
+          "cols": "human",
+          "labels": [
+            "direct",
+            "pivot",
+            "TIE"
+          ],
+          "counts": {
+            "direct": {
+              "direct": 24,
+              "pivot": 2,
+              "TIE": 2
+            },
+            "pivot": {
+              "direct": 0,
+              "pivot": 11,
+              "TIE": 0
+            },
+            "TIE": {
+              "direct": 0,
+              "pivot": 2,
+              "TIE": 1
+            }
+          }
+        },
+        "observed_agreement": 0.857143,
+        "expected_agreement": 0.479592,
+        "cohens_kappa": 0.72549,
+        "kappa_status": "defined",
+        "kappa_explanation": "Defined on 42 matched non-REVIEW decisions (p_o=0.857143, p_e=0.479592).",
+        "tie_handling": "TIE is counted as a valid decision; REVIEW is excluded as an abstention.",
+        "disagreement_count": 6,
+        "disagreements": [
+          {
+            "id": "18",
+            "ai_label": "direct",
+            "human_label": "TIE",
+            "disagreement_type": "direct_vs_TIE"
+          },
+          {
+            "id": "53",
+            "ai_label": "direct",
+            "human_label": "TIE",
+            "disagreement_type": "direct_vs_TIE"
+          },
+          {
+            "id": "424",
+            "ai_label": "TIE",
+            "human_label": "pivot",
+            "disagreement_type": "TIE_vs_pivot"
+          },
+          {
+            "id": "558",
+            "ai_label": "TIE",
+            "human_label": "pivot",
+            "disagreement_type": "TIE_vs_pivot"
+          },
+          {
+            "id": "581",
+            "ai_label": "direct",
+            "human_label": "pivot",
+            "disagreement_type": "direct_vs_pivot"
+          },
+          {
+            "id": "874",
+            "ai_label": "direct",
+            "human_label": "pivot",
+            "disagreement_type": "direct_vs_pivot"
+          }
+        ]
+      },
+      "per_reviewer_vs_ai": {
+        "reviewer_1": {
+          "total_items": 50,
+          "matched_decisions_count": 42,
+          "decided_fraction": 0.84,
+          "excluded_review_count": 8,
+          "review_breakdown": {
+            "ai_review_count": 8,
+            "human_review_count": 1,
+            "both_review_count": 1,
+            "excluded_review_ids": [
+              "83",
+              "435",
+              "513",
+              "601",
+              "690",
+              "735",
+              "746",
+              "858"
+            ]
+          },
+          "label_counts": {
+            "ai": {
+              "direct": 28,
+              "pivot": 11,
+              "TIE": 3,
+              "REVIEW": 8
+            },
+            "human": {
+              "direct": 27,
+              "pivot": 19,
+              "TIE": 3,
+              "REVIEW": 1
+            }
+          },
+          "confusion_matrix": {
+            "rows": "ai",
+            "cols": "human",
+            "labels": [
+              "direct",
+              "pivot",
+              "TIE"
+            ],
+            "counts": {
+              "direct": {
+                "direct": 24,
+                "pivot": 2,
+                "TIE": 2
+              },
+              "pivot": {
+                "direct": 0,
+                "pivot": 11,
+                "TIE": 0
+              },
+              "TIE": {
+                "direct": 0,
+                "pivot": 2,
+                "TIE": 1
+              }
+            }
+          },
+          "observed_agreement": 0.857143,
+          "expected_agreement": 0.479592,
+          "cohens_kappa": 0.72549,
+          "kappa_status": "defined",
+          "kappa_explanation": "Defined on 42 matched non-REVIEW decisions (p_o=0.857143, p_e=0.479592).",
+          "tie_handling": "TIE is counted as a valid decision; REVIEW is excluded as an abstention.",
+          "disagreement_count": 6,
+          "disagreements": [
+            {
+              "id": "18",
+              "ai_label": "direct",
+              "human_label": "TIE",
+              "disagreement_type": "direct_vs_TIE"
+            },
+            {
+              "id": "53",
+              "ai_label": "direct",
+              "human_label": "TIE",
+              "disagreement_type": "direct_vs_TIE"
+            },
+            {
+              "id": "424",
+              "ai_label": "TIE",
+              "human_label": "pivot",
+              "disagreement_type": "TIE_vs_pivot"
+            },
+            {
+              "id": "558",
+              "ai_label": "TIE",
+              "human_label": "pivot",
+              "disagreement_type": "TIE_vs_pivot"
+            },
+            {
+              "id": "581",
+              "ai_label": "direct",
+              "human_label": "pivot",
+              "disagreement_type": "direct_vs_pivot"
+            },
+            {
+              "id": "874",
+              "ai_label": "direct",
+              "human_label": "pivot",
+              "disagreement_type": "direct_vs_pivot"
+            }
+          ]
+        }
+      },
+      "inter_reviewer_agreement": {},
+      "human_evaluation": {
+        "reviewer_count": 1,
+        "reviewer_ids": [
+          "reviewer_1"
+        ],
+        "sample_size": 50,
+        "validated_assessments": 50,
+        "validation_errors": 0
+      },
+      "inter_reviewer_kappa": null,
+      "inter_reviewer_kappa_status": "not_applicable_single_reviewer"
+    }
+  }
+}
