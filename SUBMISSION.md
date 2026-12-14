@@ -2,7 +2,9 @@
 
 [Overview](README.md) · [Report](results/final/report.md) · [Manifest](results/final/manifest.json) · [Authorship](CONTRIBUTIONS.md)
 
-**Presentation pending.** The team reserved [presentation/](presentation/) for the PowerPoint and speaker script. The manifest keeps `presentation` null until the deck is available.
+**Two-minute presentation**
+
+[PowerPoint](presentation/Wolves.pptx) · [Slide PDF](presentation/Wolves.pdf) · [Timed script](presentation/SPEAKER_SCRIPT.pdf) · [Presentation guide](presentation/README.md)
 
 ## Evidence by experiment
 
@@ -27,10 +29,10 @@
 ## Verification
 
 ```sh
-python3 scripts/verify_submission.py
+python3 scripts/verify_submission.py --final
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-After adding the PowerPoint and script, set the manifest's `presentation` value to the deck path and run `python3 scripts/verify_submission.py --final`. The check requires a nonempty file and currently stops at the missing presentation.
+The final verifier checks that each required path in the manifest points to a nonempty repository file. The [presentation guide](presentation/README.md) connects each slide to its source results.
 
 The Council and Jev modules have offline tests only. No partner exchange is reported. Keep gated text, blind keys and individual reviewer worksheets private.

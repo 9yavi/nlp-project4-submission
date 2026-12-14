@@ -7,5 +7,11 @@
   "calibration": "results/03-judging/calibration.json",
   "error_analysis": "results/04-errors/README.md",
   "report": "results/final/report.md",
-  "presentation": null
+  "presentation": "presentation/Wolves.pptx",
+  "presentation_pdf": "presentation/Wolves.pdf",
+  "speaker_script": "presentation/SPEAKER_SCRIPT.md",
+  "printable_script": "presentation/SPEAKER_SCRIPT.pdf",
+  "presentation_guide": "presentation/README.md",
+  "review_sheet": "presentation/REVIEW_SHEET.md",
+  "questions": "presentation/QUESTIONS.md"
 }
