@@ -75,13 +75,20 @@ automatic semantic metric. Lexical equivalence, morphology, implicit facts and
 ambiguous relation paraphrases require human judgment; two hand-authored
 examples cannot estimate general performance.
 
-## Current execution status
+## Inference and provisional scoring
 
-No model translations or scores are claimed until the pinned inference and
-reviewed graph annotations exist. The available checkout was inspected on
-2026-12-13: PyTorch and Transformers were not installed, no local NLLB
-checkpoint was found in the searched shared cache/workspace locations, no
-`nvidia-smi` executable was available, and DNS lookup for `huggingface.co`
-failed. Consequently the pinned model could not be fetched or run in this
-environment. The committed examples and runner preserve the graph-first design
-for execution when the model runtime and checkpoint are available.
+The [CPU run](runs/20261214T042411Z-translations.settings.json) verified the pinned weights. The [outputs](runs/20261214T042411Z-translations.jsonl) cover both locked examples. The [annotations](runs/annotations.json) and [scores](runs/scores.json) are AI-assisted and await independent bilingual review.
+
+| Example | Direct | English | Pivot |
+| --- | --- | --- | --- |
+| Ali and the apples | 3/4 | 4/4 | 4/4 |
+| Aizhan and the books | 3/4 | 3/4 | 3/4 |
+
+Each score counts agent, theme, quantity and destination. Direct replaces Ali with the pronoun Ол. English retains Ali and Pivot names Али. For Айжан, Direct gives Ayjon and English gives Ajhan, which Pivot copies. The conservative annotation leaves both spellings unmatched pending transliteration review. Accepting both as aliases would give 4/4 on all three book outputs. These two examples cannot establish a route advantage.
+
+Reproduce from the repository root with a fresh output path.
+
+```sh
+D=results/04-errors/prospective/runs
+python3 -m src.error_analysis.prospective score --translations "$D/20261214T042411Z-translations.jsonl" --annotations "$D/annotations.json" --output /tmp/m4-recheck.json
+```
