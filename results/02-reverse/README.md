@@ -1,4 +1,18 @@
-# Task 02 reverse translation and tagged adapter
+[Team Wolves](../../README.md) / [Report](../../results/final/report.md) / [Evidence index](../../SUBMISSION.md)
+
+# Kazakh → Northern Uzbek and adapter experiments
+
+Direct NLLB led by **0.75 BLEU** and **1.29 chrF₂**. Hy-MT3 moved in the opposite direction. Its English route gained 1.85 BLEU and 12.97 chrF₂ over its own direct translation.
+
+| Experiment | Main result |
+| --- | --- |
+| [Full model matrix](full-matrix.md) | All ten extra model and route combinations cover the full 1,012 pairs. |
+| [Separate and shared LoRA](bidirectional-comparison.md) | Shared LoRA leads reverse BLEU at 13.05. Separate LoRA leads reverse chrF₂ at 50.86. |
+| [Forward adaptation](adaptation-comparison.md) | LoRA outscored training the final two decoder blocks on the same pairs. |
+
+![NLLB adaptation results](../../docs/figures/adaptation.svg)
+
+## Baseline settings
 
 The reverse baseline uses Kazakh `kaz_Cyrl` → Northern Uzbek `uzn_Latn`. The pivot has two legs through `eng_Latn` and retains the intermediate. The baseline is `facebook/nllb-200-distilled-600M` at `f8d333a098d19b4fd9a8b18f94170487ad3f821d`. The experiment uses the [frozen Task 02 manifests](../02-data/README.md). Raw and generated text stay in local `runs/`; the sidecars contain ordered IDs, revisions, hashes, generation settings, model load time and generation time.
 
@@ -36,7 +50,7 @@ The measured runs used Python 3.12.16 and SacreBLEU 2.6.0. NLLB was loaded from 
 
 The full held-out run took 18.8392 seconds to load the model and 555.5059 seconds for generation (including encoding and decoding). Every pivot retained a nonempty intermediate. The planning validator accepted all 1,012 records, and M1's scorer reproduced both metric pairs to six decimals. Direct NLLB led on both held-out metrics. The 10-item development scores served as a preliminary pipeline check.
 
-## Expanded comparison
+## Pilot comparisons on 100 items
 
 The [full extra-model matrix](full-matrix.md) reports all ten Direct and English-pivot cells on 1,012 frozen inputs per cell. The 100-item comparison below is the earlier pilot. [Aggregate evidence and confidence intervals](full-matrix.json)
 
@@ -58,11 +72,11 @@ python3 -m src.reverse.audit --data-dir "$FLORES_EXPORTS" --runs-dir runs/revers
 
 The full NLLB direct output had Latin-only letters on 1,011 rows and mixed or other-script letters on one. The English-pivot output was Latin-only on all 1,012 rows. Each matched NLLB and M2M100 route was Latin-only on all 100 rows. OPUS-MT had 98 Latin-only and two mixed-script rows. Every pivot record contained a nonempty, Latin-only English intermediate. Script counting ignores modifier letters such as Uzbek apostrophes, and measures orthography independently of translation quality. There were zero empty final predictions. The 100-row design was retained for the secondary systems. The three measured single-item generation routes took 812.74 seconds for 100 items on the available RTX 4060 Laptop GPU, projecting about 2 hours 17 minutes on 1,012 items before loading and scoring. The primary NLLB result covers all 1,012 items.
 
-### Team handoff
+### Local files and join keys
 
 - The local M3/M4 input is `runs/reverse/nllb-devtest-1012.jsonl`, with the sidecar `runs/reverse/nllb-devtest-1012.settings.json`. The row schema is `id`, `source` (Kazakh), `reference` (Northern Uzbek), `direct`, `pivot_en`, and `pivot`. Join with the stable string `id` in the order of `results/02-data/frozen-devtest.json`, SHA-256 `f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91`.
 - The local matched M3/M4 inputs are `runs/reverse/expanded-devtest-100/{nllb-matched,m2m100-direct,m2m100-pivot,opus-pivot}.jsonl` and their corresponding `.settings.json` sidecars. Secondary outputs have `id`, `source`, `reference`, and `translation`; both secondary pivot outputs also contain `pivot_en`. The manifest SHA-256 is `e14aea8b1580fc5d7445e3e19c2d997593496b7a1cc65994b2a0763699424ee4`.
-- The paired and per-sentence data stay local until the team confirms a shared location and M3/M4 recipients. M3 owns judging and bilingual calibration. M5 can use this README, `metrics.json`, and the aggregate summary in [PR #1](https://github.com/9yavi/nlp-project4-submission/pull/1).
+- Keep paired translations private. Consult [judging](../03-judging/README.md) and [error analysis](../04-errors/README.md) for public results.
 
 ## Verification
 
@@ -143,4 +157,4 @@ python3 -m src.reverse.compare_adapter runs/reverse/adapter-forward-base.jsonl r
 | NLLB with 112-pair LoRA | 1,012 | 14.010767 | 48.995931 | 0 |
 | Larger LoRA minus baseline | | +0.140501 | +0.663944 | |
 
-Paired sentence bootstrap at seed 42 with 2,000 draws gave 95% delta intervals of [−0.120426, +0.401497] for BLEU and [+0.408985, +0.918712] for chrF. The chrF interval is above zero. The BLEU interval includes zero. The intervals quantify sentence-level sampling variability for these fixed fitted models, and the training corpus covers one article. The final checkout passed 19 tests and the local M1/M2 integration export passed 30 tests.
+Paired sentence bootstrap at seed 42 with 2,000 draws gave 95% delta intervals of [−0.120426, +0.401497] for BLEU and [+0.408985, +0.918712] for chrF. The chrF interval is above zero. The BLEU interval includes zero. The intervals quantify sentence-level sampling variability for these fixed fitted models, and the training corpus covers one article. These intervals describe the earlier 112-pair pilot. The [larger training runs](adaptation-comparison.md) use Wikimedia data.

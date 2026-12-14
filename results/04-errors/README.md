@@ -1,4 +1,17 @@
-# Task 04: Error analysis and fact preservation
+[Team Wolves](../../README.md) / [Report](../../results/final/report.md) / [Evidence index](../../SUBMISSION.md)
+
+# Where did a fact change?
+
+For item **571**, the English translation already omitted the August 10 delivery. For item **230**, English retained 15:00 UTC and the Kazakh output dropped it. Looking only at the final translation would hide this difference.
+
+| Evidence | What it can show |
+| --- | --- |
+| [Forward](analysis.json) and [reverse](reverse/analysis.json) summaries | Heuristic signals across 1,012 pairs in each direction |
+| [Forward cases](cases.jsonl) and [reverse cases](reverse/cases.jsonl) | Which step first changed a selected fact |
+| [Three-round votes](judge-cases.json) | How the judge rated the same six examples |
+| [Original graph experiment](prospective/README.md) | Four explicit relations per example, scored provisionally |
+
+## Selection and privacy
 
 M4 traces the original NLLB direct and English-pivot outputs by frozen ID. Full
 source, reference, hypothesis and graph traces remain in authorized private
@@ -221,9 +234,9 @@ command. Do not count the local test as an exchange.
 | Reverse 0 | Tie / Tie / Tie | Tie | Both change the animal. A tie can mask two errors. |
 | Reverse 23 | Pivot / Pivot / Pivot | Pivot | Both retain 26, so the vote does not distinguish numeric accuracy. |
 
-These six illustrations are separate from M3's human calibration sample. Independent case review remains pending.
+We selected these illustrations for error tracing. They do not establish calibration coverage. Independent case review remains pending.
 
-## M5 slide-ready handoff
+## Six cases at a glance
 
 | Direction | Case | Takeaway | First failing hop | Evidence/review |
 | --- | --- | --- | --- | --- |

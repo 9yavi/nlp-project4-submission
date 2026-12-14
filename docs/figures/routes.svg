@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 546" width="980" height="546" role="img"><title>Does English help? The answer changes with the model</title><rect width="980" height="546" fill="#101f35" rx="14"/>
+<text x="30" y="40" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="26">Does English help? The answer changes with the model</text>
+<text x="30" y="70" font-family="Arial, sans-serif" font-weight="400" fill="#bfcee5" font-size="17">FLORES+ devtest   /   1,012 pairs per direction   /   Higher scores indicate closer reference overlap.</text>
+<text x="30" y="119" font-family="Arial, sans-serif" font-weight="700" fill="#8adad5" font-size="15">NLLB   ·   UZ → KK</text>
+<text x="253" y="119" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">BLEU   /   0–16</text>
+<text x="612" y="119" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">chrF₂   /   0–55</text>
+<text x="30" y="162" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Direct</text>
+<rect x="253" y="147" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="147" width="203.72" height="15" rx="4" fill="#64ded1"/>
+<text x="502" y="162" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">13.87</text>
+<rect x="612" y="147" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="147" width="206.50" height="15" rx="4" fill="#64ded1"/>
+<text x="861" y="162" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">48.33</text>
+<text x="30" y="205" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Via English</text>
+<rect x="253" y="190" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="190" width="196.37" height="15" rx="4" fill="#ffba79"/>
+<text x="502" y="205" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">13.37</text>
+<rect x="612" y="190" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="190" width="199.92" height="15" rx="4" fill="#ffba79"/>
+<text x="861" y="205" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">46.79</text>
+<text x="30" y="250" font-family="Arial, sans-serif" font-weight="700" fill="#8adad5" font-size="15">NLLB   ·   KK → UZ</text>
+<text x="253" y="250" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">BLEU   /   0–16</text>
+<text x="612" y="250" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">chrF₂   /   0–55</text>
+<text x="30" y="293" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Direct</text>
+<rect x="253" y="278" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="278" width="170.52" height="15" rx="4" fill="#64ded1"/>
+<text x="502" y="293" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">11.61</text>
+<rect x="612" y="278" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="278" width="206.97" height="15" rx="4" fill="#64ded1"/>
+<text x="861" y="293" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">48.44</text>
+<text x="30" y="336" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Via English</text>
+<rect x="253" y="321" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="321" width="159.51" height="15" rx="4" fill="#ffba79"/>
+<text x="502" y="336" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">10.86</text>
+<rect x="612" y="321" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="321" width="201.50" height="15" rx="4" fill="#ffba79"/>
+<text x="861" y="336" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">47.16</text>
+<text x="30" y="381" font-family="Arial, sans-serif" font-weight="700" fill="#8adad5" font-size="15">Hy-MT3   ·   KK → UZ</text>
+<text x="253" y="381" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">BLEU   /   0–16</text>
+<text x="612" y="381" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">chrF₂   /   0–55</text>
+<text x="30" y="424" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Direct</text>
+<rect x="253" y="409" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="409" width="108.10" height="15" rx="4" fill="#64ded1"/>
+<text x="502" y="424" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">7.36</text>
+<rect x="612" y="409" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="409" width="145.57" height="15" rx="4" fill="#64ded1"/>
+<text x="861" y="424" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">34.07</text>
+<text x="30" y="467" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Via English</text>
+<rect x="253" y="452" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="452" width="135.12" height="15" rx="4" fill="#ffba79"/>
+<text x="502" y="467" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">9.20</text>
+<rect x="612" y="452" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="452" width="200.99" height="15" rx="4" fill="#ffba79"/>
+<text x="861" y="467" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">47.04</text>
+<text x="30" y="526" font-family="Arial, sans-serif" font-weight="400" fill="#bfcee5" font-size="15">Each comparison holds the translation model and sentence IDs fixed. Scores are rounded to two decimals.</text></svg>

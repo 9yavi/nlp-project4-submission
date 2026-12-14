@@ -1,18 +1,14 @@
-# Forward translation results
+[Team Wolves](../../README.md) / [Report](../../results/final/report.md) / [Evidence index](../../SUBMISSION.md)
+
+# Northern Uzbek → Kazakh
+
+Direct NLLB gained **0.50 BLEU** and **1.54 chrF₂** over the English route. On [item 100](number-preservation.md), however, Direct collapsed a range into a single number. The digit check below uses the original baseline as its control.
+
+[Corpus scores](metrics.json) · [Full model comparison](../02-reverse/full-matrix.md) · [Error traces](../04-errors/README.md)
 
 Northern Uzbek (`uzn_Latn`) → Kazakh (`kaz_Cyrl`), with English (`eng_Latn`) as the pivot.
 SacreBLEU 2.6.0 reports corpus BLEU and chrF₂ on a 0–100 scale.
 Every comparison within a table uses identical ordered IDs and references.
-
-## Development smoke
-
-| Model | Route | Sentences | BLEU | chrF₂ | Empty outputs |
-| --- | --- | ---: | ---: | ---: | ---: |
-| NLLB-200 distilled 600M | Direct | 10 | 16.45 | 53.59 | 0 |
-| NLLB-200 distilled 600M | English pivot | 10 | 13.10 | 43.36 | 0 |
-| M2M100-418M | Direct | 10 | 2.98 | 12.03 | 0 |
-| M2M100-418M | English pivot | 10 | 2.65 | 11.85 | 0 |
-| OPUS-MT | English pivot | 10 | 1.49 | 15.85 | 0 |
 
 ## Full held-out NLLB baseline
 
@@ -21,7 +17,7 @@ Every comparison within a table uses identical ordered IDs and references.
 | NLLB-200 distilled 600M | Direct | 1012 | 13.87 | 48.33 | 0 |
 | NLLB-200 distilled 600M | English pivot | 1012 | 13.37 | 46.79 | 0 |
 
-## Matched held-out comparison
+## Early comparison on 100 items
 
 | Model | Route | Sentences | BLEU | chrF₂ | Empty outputs |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -74,8 +70,16 @@ Use the pinned checkpoints below, in listed order for OPUS; set `--route` to the
 
 [The dash and number experiment](number-preservation.md) compares the original forward routes with preprocessing and selective routing. It preserves the baseline files above. [Aggregate evidence](number-preservation.json) includes paired intervals and development controls.
 
-## Handoff
 
-M3 and M4 can join the direct, English intermediate and pivot hypotheses by the frozen ID.
-Share the aligned files only through the team’s authorized data channel. M5 can use these
-aggregate tables and the provenance in [metrics.json](metrics.json).
+## Ten-item development check
+
+| Model | Route | Sentences | BLEU | chrF₂ | Empty outputs |
+| --- | --- | ---: | ---: | ---: | ---: |
+| NLLB-200 distilled 600M | Direct | 10 | 16.45 | 53.59 | 0 |
+| NLLB-200 distilled 600M | English pivot | 10 | 13.10 | 43.36 | 0 |
+| M2M100-418M | Direct | 10 | 2.98 | 12.03 | 0 |
+| M2M100-418M | English pivot | 10 | 2.65 | 11.85 | 0 |
+| OPUS-MT | English pivot | 10 | 1.49 | 15.85 | 0 |
+
+
+Use the [frozen IDs](../02-data/frozen-devtest.json) to align the two hypotheses with the English intermediate. Keep all three texts private.

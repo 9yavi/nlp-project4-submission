@@ -1,4 +1,29 @@
-# Prospective Facts Graph experiment
+[Team Wolves](../../../README.md) / [Report](../../../results/final/report.md) / [Evidence index](../../../SUBMISSION.md)
+
+# Did the translation keep the named participant?
+
+In the apple example, Direct used a pronoun where the source named Ali. The English route kept the name. In the book example, different spellings of Айжан make the result sensitive to the alias rule. Both examples are original and separate from the benchmark.
+
+[Locked source graphs](examples.json) · [Run settings](runs/20261214T042411Z-translations.settings.json) · [Parent analysis](../README.md)
+
+## How to interpret the four relations
+
+The [CPU run](runs/20261214T042411Z-translations.settings.json) verified the pinned weights. The [outputs](runs/20261214T042411Z-translations.jsonl) cover both locked examples. The [annotations](runs/annotations.json) and [scores](runs/scores.json) are AI-assisted and await independent bilingual review.
+
+| Example | Direct | English | Pivot |
+| --- | --- | --- | --- |
+| Ali and the apples | 3/4 | 4/4 | 4/4 |
+| Aizhan and the books | 3/4 | 3/4 | 3/4 |
+
+Each score counts agent, theme, quantity and destination. Direct replaces Ali with the pronoun Ол. English retains Ali and Pivot names Али. For Айжан, Direct gives Ayjon and English gives Ajhan, which Pivot copies. The conservative annotation leaves both spellings unmatched pending transliteration review. Accepting both as aliases would give 4/4 on all three book outputs. These two examples cannot establish a route advantage.
+
+Reproduce from the repository root with a fresh output path.
+
+```sh
+D=results/04-errors/prospective/runs
+python3 -m src.error_analysis.prospective score --translations "$D/20261214T042411Z-translations.jsonl" --annotations "$D/annotations.json" --output /tmp/m4-recheck.json
+```
+## What we fixed before inference
 
 [`examples.json`](examples.json) freezes two original source examples and
 explicit source graphs before inference: one Uzbek→Kazakh and one
@@ -74,21 +99,3 @@ subject/object reversals. These are checks on manual graph annotations, not an
 automatic semantic metric. Lexical equivalence, morphology, implicit facts and
 ambiguous relation paraphrases require human judgment; two hand-authored
 examples cannot estimate general performance.
-
-## Inference and provisional scoring
-
-The [CPU run](runs/20261214T042411Z-translations.settings.json) verified the pinned weights. The [outputs](runs/20261214T042411Z-translations.jsonl) cover both locked examples. The [annotations](runs/annotations.json) and [scores](runs/scores.json) are AI-assisted and await independent bilingual review.
-
-| Example | Direct | English | Pivot |
-| --- | --- | --- | --- |
-| Ali and the apples | 3/4 | 4/4 | 4/4 |
-| Aizhan and the books | 3/4 | 3/4 | 3/4 |
-
-Each score counts agent, theme, quantity and destination. Direct replaces Ali with the pronoun Ол. English retains Ali and Pivot names Али. For Айжан, Direct gives Ayjon and English gives Ajhan, which Pivot copies. The conservative annotation leaves both spellings unmatched pending transliteration review. Accepting both as aliases would give 4/4 on all three book outputs. These two examples cannot establish a route advantage.
-
-Reproduce from the repository root with a fresh output path.
-
-```sh
-D=results/04-errors/prospective/runs
-python3 -m src.error_analysis.prospective score --translations "$D/20261214T042411Z-translations.jsonl" --annotations "$D/annotations.json" --output /tmp/m4-recheck.json
-```

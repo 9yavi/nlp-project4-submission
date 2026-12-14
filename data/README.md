@@ -1,4 +1,16 @@
-# Northern Uzbek and Kazakh training corpus
+[Team Wolves](../README.md) / [Report](../results/final/report.md) / [Evidence index](../SUBMISSION.md)
+
+# Wikimedia training data
+
+We reserved **250 pairs for validation** and used **13,485 pairs for training** after screening for overlap. These files support the adaptation runs. [FLORES+](../results/02-data/README.md) supplies the evaluation sentences.
+
+| Question | Evidence |
+| --- | --- |
+| Which pairs entered training? | [Original line numbers](clean/train.opus-lines.txt) |
+| Which pairs selected checkpoints? | [Validation line numbers](clean/validation.opus-lines.txt) |
+| How did the sample change? | [5,000-pair run](../results/02-reverse/expanded-training.md) and [full selection](../results/02-reverse/adaptation-comparison.md) |
+
+## Source and reuse
 
 [Original archive](raw/wikimedia.zip) · [Clean files](clean/) · [Processing and hashes](../results/02-reverse/adaptation-comparison.json)
 
