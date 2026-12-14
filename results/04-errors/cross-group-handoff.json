@@ -20,11 +20,11 @@
     "validation": "1,012 unique IDs in frozen order; exact source/reference swap to verified forward run; all six fields and settings/hash verified; no empty fields."
   },
   "m3_reconciliation": {
-    "status": "pending",
-    "next_action": "Obtain blind-reviewed M3 flags, then reconcile by direction and stable ID without revealing hidden mappings."
+    "status": "six_cases_matched",
+    "details": "results/04-errors/judge-cases.json"
   },
   "prospective_fact_graphs": {
-    "status": "prepared_design_only_translation_blocked",
+    "status": "inference_complete_provisional_AI_scores",
     "details": "results/04-errors/prospective-graphs-status.json"
   },
   "language_neutral_exchange": {
@@ -36,6 +36,6 @@
   "sharing_requirements": [
     "Keep full benchmark text, raw graph labels, hidden mappings and blind keys in authorized private storage.",
     "Treat checked examples as illustrations and heuristic overlap as a detector diagnostic only.",
-    "Do not claim reverse, bilingual, M3, prospective-graph or external-exchange evidence until verified."
+    "Human review and partner exchange remain pending."
   ]
 }

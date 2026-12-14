@@ -193,10 +193,7 @@ explicit graph for reverse case 0. It records species and age assertions for
 the source, direct, English intermediate, pivot and reference. Its 1/2 direct
 and pivot overlap is a provisional illustration, not a reliable metric or
 prevalence estimate; bilingual review remains pending.
-`prospective-graphs-status.json` records original fact designs
-before translation, but the prospective bilingual examples are blocked on the
-pinned model runtime/checkpoint and bilingual source review. No fresh model
-output or timestamped translation is claimed.
+The [prospective experiment](prospective/README.md) now includes genuine NLLB translations and provisional AI graph scores for two original examples.
 
 The runnable language-neutral exchange package is
 [`exchange-test.json`](exchange-test.json), scored by:
@@ -209,9 +206,22 @@ python3 -m src.error_analysis.exchange \
 The scorer's local contract test checks both missing and candidate-only edges.
 **No partner exchange has been completed**: Adham must coordinate a real group,
 receive its original examples and return evidence, then run them with this
-command. Do not count the local test as an exchange. M3 flags and independent
-bilingual decisions are also not available in the checked-in workspace; they
-remain pending by direction and ID.
+command. Do not count the local test as an exchange.
+
+## Three-round judge comparison
+
+[Decoded votes](judge-cases.json) come from PR #9 at a406d45. We matched every previously selected case by direction and ID before interpreting the votes. Recheck each row against the corresponding m4_reference_case_reconciliation entry in the linked handoff. A route preference applies to a whole sentence. It cannot certify a particular fact.
+
+| Direction and ID | R1 / R2 / R3 | Final | Interpretation |
+| --- | --- | --- | --- |
+| Forward 0 | Tie / Pivot / Tie | Review | Both routes change the animal. Check whether the source and reference agree on number. |
+| Forward 43 | Direct / Direct / Direct | Direct | Both preserve 600 Mbit/s, so quantity alone cannot explain the preference. |
+| Forward 230 | Direct / Tie / Tie | Review | Both omit UTC. The blind rounds disagree despite a shared omission. |
+| Forward 571 | Direct / Direct / Direct | Direct | The vote agrees with retention of the later delivery in Direct. |
+| Reverse 0 | Tie / Tie / Tie | Tie | Both change the animal. A tie can mask two errors. |
+| Reverse 23 | Pivot / Pivot / Pivot | Pivot | Both retain 26, so the vote does not distinguish numeric accuracy. |
+
+These six illustrations are separate from M3's human calibration sample. Independent case review remains pending.
 
 ## M5 slide-ready handoff
 
@@ -225,8 +235,7 @@ remain pending by direction and ID.
 | Kazakh→Uzbek | 0 | “Mice” changes to stones in Direct and chickens in Pivot. | Direct Kazakh→Uzbek; Pivot English→Uzbek. | `reverse/cases.jsonl`; bilingual confirmation pending. |
 
 Use the numbers only as detector diagnostics, the examples only as illustrations,
-and label bilingual review, M3 reconciliation, prospective model translations
-and external exchange as pending until evidence is returned.
+and label independent bilingual case review and external exchange as pending.
 
 ## Checks
 
