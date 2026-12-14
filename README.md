@@ -1,45 +1,83 @@
-# NLP Project 4: Northern Uzbek ↔ Kazakh translation
+# Northern Uzbek ↔ Kazakh
+**Team Wolves · COE025 Natural Language Processing · Project 4**
 
-See the [submission guide](SUBMISSION.md) for verification and deliverable status.
+[![Translation checks](https://github.com/9yavi/nlp-project4-submission/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/9yavi/nlp-project4-submission/actions/workflows/checks.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-23548c)](requirements.txt)
+[![FLORES+](https://img.shields.io/badge/FLORES%2B-1%2C012_pairs-14786f)](results/02-data/frozen-devtest.json)
 
-Team Wolves compares direct translation with translation through English for Northern Uzbek and Kazakh. A passenger reading a transit notice needs the place, time and route to survive translation. We use the general FLORES+ benchmark to compare routes and retain the English intermediate to trace errors. Within each direction, both routes use identical inputs, the same NLLB checkpoint and four beams per step.
+[Read the report](results/final/report.md) · [Verify results](SUBMISSION.md) · [Contributors](CONTRIBUTIONS.md)
 
-| Setting | Value |
-| --- | --- |
-| Source | Northern Uzbek (`uzn_Latn`) |
-| Target | Kazakh (`kaz_Cyrl`) |
-| Pivot | English (`eng_Latn`) |
-| Model | [NLLB-200 distilled 600M](https://huggingface.co/facebook/nllb-200-distilled-600M) |
-| Dataset | [FLORES+](https://huggingface.co/datasets/openlanguagedata/flores_plus) |
+**Should a translation pass through English?** Direct NLLB scored higher on BLEU and chrF₂ in both directions. With Hy-MT3 translating Kazakh into Uzbek, English raised chrF₂ from **34.07 to 47.04**. The best route depends on the model and direction.
 
-## How we judge translation quality
+![Direct and English-pivot scores for both NLLB directions and reverse Hy-MT3](docs/figures/routes.svg)
 
-Corpus BLEU measures word sequence overlap and penalizes very short output. It gives both routes the same benchmark, but an Uzbek or Kazakh suffix change can turn a whole word into a mismatch. chrF₂ gives partial credit for matching character sequences and weights recall more heavily. A higher score on either measure can still hide a missing time, place or negation. We keep the English intermediate to locate the first change. Blind three-round judgments and independent bilingual calibration are tracked separately in [the submission guide](SUBMISSION.md).
+[Forward scores](results/01-forward/README.md) · [Reverse scores](results/02-reverse/README.md) · [All ten additional model and route combinations](results/02-reverse/full-matrix.md)
 
-## Results on the frozen test set
+| NLLB direction | Direct BLEU | Via English BLEU | Direct chrF₂ | Via English chrF₂ |
+| --- | ---: | ---: | ---: | ---: |
+| Uzbek → Kazakh | **13.87** | 13.37 | **48.33** | 46.79 |
+| Kazakh → Uzbek | **11.61** | 10.86 | **48.44** | 47.16 |
 
-Each row covers the same [1,012 aligned pairs](results/02-data/README.md). Compare scores within a direction. Higher is better on both 0–100 scales.
+## One sentence, two routes
 
-| Direction | System | BLEU | chrF₂ |
-| --- | --- | ---: | ---: |
-| Uzbek → Kazakh | NLLB Direct | 13.87 | 48.33 |
-| Uzbek → Kazakh | NLLB via English | 13.37 | 46.79 |
-| Uzbek → Kazakh | NLLB Direct + Wikimedia LoRA (5,000 pairs) | 14.78 | 50.71 |
-| Uzbek → Kazakh | NLLB Direct + Wikimedia LoRA (13,485 pairs) | 15.02 | 50.98 |
-| Uzbek → Kazakh | NLLB Direct + last two decoder blocks (13,485 pairs) | 13.87 | 48.41 |
-| Uzbek → Kazakh | Shared LoRA | 14.87 | 50.74 |
-| Kazakh → Uzbek | NLLB Direct | 11.61 | 48.44 |
-| Kazakh → Uzbek | NLLB via English | 10.86 | 47.16 |
-| Kazakh → Uzbek | Separate LoRA | 12.97 | 50.86 |
-| Kazakh → Uzbek | Shared LoRA | 13.05 | 50.66 |
+A missing dash turned **10–15** into **1015** on [item 100](results/01-forward/number-preservation.md). A whole-corpus score cannot tell us where a number or a date changed. We keep each English intermediate and compare the two outputs against the same reference.
 
-Direct scored higher than pivot in both directions. Separately, [the 5,000-pair LoRA run](results/02-reverse/expanded-training.md) improved forward Direct by 0.91 BLEU and 2.37 chrF points. The report includes paired intervals for this training seed. Human preference and judge agreement remain open.
+```mermaid
+flowchart TD
+ A["1,012 aligned FLORES+ pairs"] --> B["Choose source and target direction"]
+ B --> C["Direct translation"]
+ B --> D["Translate into English"]
+ D --> E["Translate English into target"]
+ C --> F["Pair outputs by direction and ID"]
+ E --> F
+ F --> G["Corpus BLEU and chrF₂"]
+ F --> H["Blind A/B, swap, then reveal reference"]
+ D --> I["Trace changes across both hops"]
+ F --> I
+```
 
-- [Forward results](results/01-forward/README.md) and [reverse results](results/02-reverse/README.md) also compare NLLB, M2M100 and OPUS-MT on a matched 100-item subset. Those are pilot results. The [full comparison](results/02-reverse/full-matrix.md) covers ten model, route and direction combinations with 1,012 records each. It retains one empty reverse OPUS output.
-- The [bidirectional LoRA experiment](results/02-reverse/bidirectional-comparison.md) uses the same training pairs in both directions. Reverse BLEU slightly favors the shared model while chrF₂ slightly favors the separate one. See the paired intervals before interpreting these small differences.
-- The expanded run used OPUS Wikimedia v20260327 after the team could not establish licensing for the entire 121,138-row candidate CSV. Screening and a separate 250-pair validation split left 13,485 eligible training pairs, including the 5,000 used. The earlier 39- and 112-pair pilots used Apertium sources.
-- The [13,485-pair comparison](results/02-reverse/adaptation-comparison.md) found a gain of 1.15 BLEU and 2.64 chrF over Direct for LoRA. Both intervals for the decoder-only change included zero. The earlier 5,000-pair run also differed in training precision and accumulation.
-- The [number preservation experiment](results/01-forward/number-preservation.md) tests punctuation normalization and a numeric check on the original forward baseline. The two original routes remain the inputs for blind judging.
+We used [Northern Uzbek in Latin script and Kazakh in Cyrillic](results/02-data/README.md). Both NLLB routes use the same 600M checkpoint, four beams per step and deterministic decoding. BLEU measures word-sequence overlap. chrF₂ measures character overlap and can give partial credit when suffixes differ.
+
+## Which details survived?
+
+| Frozen item | Direct | English step | Final pivot output |
+| --- | --- | --- | --- |
+| 571 · August 10 delivery | Retained | Lost | Lost |
+| 230 · 15:00 UTC | Lost | Retained | Lost |
+| 43 · 600 Mbit/s | Retained | Retained | Retained |
+
+[Six case studies](results/04-errors/README.md) · [Two original fact graphs](results/04-errors/prospective/README.md) · [Digit recovery experiment](results/01-forward/number-preservation.md)
+
+## Do the judges agree?
+
+The [three-round evaluation](results/03-judging/README.md) compared the original NLLB routes. Direct won **379 of 658** decisive comparisons into Kazakh and **419 of 686** into Uzbek. The table keeps ties and unresolved outcomes visible.
+
+| Target | Direct | Via English | Tie | Review | Direct share of decisive votes | Human–judge κ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kazakh | 379 | 279 | 116 | 238 | 57.60% | 0.7752 on 37 |
+| Northern Uzbek | 419 | 267 | 104 | 222 | 61.08% | 0.7255 on 42 |
+
+One reviewer labeled 50 items per direction. Excluding REVIEW left 37 and 42 comparable decisions. [Calibration](results/03-judging/calibration.json) measures agreement on those subsets. It does not establish agreement between human reviewers.
+
+## Can adaptation improve the direct route?
+
+Separate LoRA raised forward BLEU by **1.15** over the original checkpoint. Into Uzbek the two adapters split the lead by metric. We trained on [OPUS Wikimedia](data/README.md) and evaluated on the same frozen FLORES+ pairs.
+
+![Baseline, LoRA, shared adapter and partial fine-tuning scores](docs/figures/adaptation.svg)
+
+[5,000 pairs](results/02-reverse/expanded-training.md) · [13,485 pairs and partial tuning](results/02-reverse/adaptation-comparison.md) · [Shared vs separate adapters](results/02-reverse/bidirectional-comparison.md)
+
+## Check the evidence locally
+
+```sh
+python3 scripts/verify_submission.py
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+The first check verifies the starter files. The [final check](SUBMISSION.md) remains open until the presentation is attached. The tests cover the implementation. Reproducing the translations requires authorized FLORES+ access and the pinned models.
+
+<details>
+<summary>Environment, sample run and full evaluation</summary>
 
 ## Run the first ten development examples
 
@@ -67,34 +105,6 @@ Follow the [forward scoring instructions](results/01-forward/README.md) and [rev
 
 The ten-sentence `dev` run completed with four beams and seed 42. All ten records contain a source, reference, direct output, English intermediate, and pivot output. This run checks the pipeline before final evaluation on `devtest`.
 
-## Offline checks
-
-From the repository root, run the offline checks. Some tests require the scoring or adapter dependencies listed in the linked run instructions.
-
-```sh
-python3 scripts/verify_submission.py
-python3 -m unittest discover -s tests -p 'test_*.py'
-```
-
-The hand-written test fixture checks the translation output format. Use a benchmark run for reported evaluation scores.
-
-## Repository guide
-
-| Path | Purpose |
-| --- | --- |
-| README.md and [SUBMISSION.md](SUBMISSION.md) | Experiment overview, evidence index and submission checks |
-| [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [contributions/](contributions/) | Author index and individual records |
-| [data/](data/README.md) | Original OPUS ZIP, cleaned files, line numbers, attribution and replay instructions |
-| [docs/](docs/experiment-protocol.md) | Frozen comparison and review protocol |
-| [src/](src/) | Translation, dataset preparation, evaluation and training code |
-| [results/](results/) | Per-task commands, manifests, settings and aggregate results |
-| [tests/](tests/) | Offline tests, training file integrity and synthetic fixtures |
-| [scripts/](scripts/) | Submission and local full-matrix validation |
-| requirements.txt | Pinned forward environment |
-| [LICENSE](LICENSE) | MIT for original Team Wolves code. The [Wikimedia data](data/README.md) retains CC BY-SA 4.0. Model weights and third-party benchmarks retain their own terms. |
-| .github/workflows/checks.yml | Clean checkout and offline test commands |
-| .gitignore and .gitattributes | Exclude private runs and preserve exact training file bytes |
-
 ## Reproduction environments
 
 Use separate environments for the following runs. Keep the pinned model revisions in the linked reports. Seed 42 is the common baseline seed.
@@ -102,3 +112,11 @@ Use separate environments for the following runs. Keep the pinned model revision
 - Forward CPU and scoring use the root requirements. For metrics alone use `src/forward/requirements.txt`.
 - For the recorded CUDA 12.8 environment install PyTorch 2.9.1+cu128 from the PyTorch cu128 wheel index first. Use `src/reverse/requirements-cuda.txt` instead of the root requirements, plus `src/reverse/requirements.txt` for OPUS and `src/reverse/requirements-adapter.txt` for training.
 - Hy-MT3 uses a separate CUDA environment with `src/reverse/requirements-hymt.txt` for Transformers 5.6.0. Legacy pilot instructions describe their original runs. The pinned Sacremoses version is a reproduction choice where the historical patch version was unrecorded.
+
+</details>
+
+## Data and attribution
+
+[Code license](LICENSE) · [Wikimedia attribution and split hashes](data/README.md) · [Experiment protocol](docs/experiment-protocol.md)
+
+Keep gated FLORES+ text, raw benchmark outputs, blind mappings and reviewer worksheets outside version control. Model and corpus terms apply separately.

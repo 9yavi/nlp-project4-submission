@@ -1,4 +1,17 @@
-# Task 02 data and held-out release
+[Team Wolves](../../README.md) / [Report](../../results/final/report.md) / [Evidence index](../../SUBMISSION.md)
+
+# One test set for both translation directions
+
+**Join on direction and string ID.** The same ID refers to an aligned pair. Reversing the translation swaps source and reference while keeping the ID fixed. Treat the two directions as paired observations of the same content.
+
+| Use | File | Rows |
+| --- | --- | ---: |
+| Baselines, judging and adaptation evaluation | [Full manifest](frozen-devtest.json) | 1,012 |
+| Early model checks only | [First 100 IDs](expanded-devtest.json) | 100 |
+
+[Forward evaluation](../01-forward/README.md) · [Reverse evaluation](../02-reverse/README.md) · [Separate training corpus](../../data/README.md)
+
+## Alignment and access
 
 The source is [FLORES+ at revision `286d1e9`](https://huggingface.co/datasets/openlanguagedata/flores_plus/tree/286d1e920e5ad8cf3a5bbbb5baac111d13d082de), with configurations `uzn_Latn` (Northern Uzbek, Latin) and `kaz_Cyrl` (Kazakh, Cyrillic). Files were retrieved from the four pinned `dev/` and `devtest/` JSONL paths in an authorized Hugging Face browser session on 10 December 2026. Store the exports outside Git. The commands expect filenames `flores-<split>-<language>.jsonl`.
 

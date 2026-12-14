@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 587" width="980" height="587" role="img"><title>What changed after training on Wikimedia?</title><rect width="980" height="587" fill="#101f35" rx="14"/>
+<text x="30" y="40" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="26">What changed after training on Wikimedia?</text>
+<text x="30" y="70" font-family="Arial, sans-serif" font-weight="400" fill="#bfcee5" font-size="17">NLLB direct translation   /   13,485 training pairs unless specified   /   250 validation pairs</text>
+<text x="30" y="119" font-family="Arial, sans-serif" font-weight="700" fill="#8adad5" font-size="15">INTO KAZAKH</text>
+<text x="253" y="119" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">BLEU   /   0–16</text>
+<text x="612" y="119" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">chrF₂   /   0–55</text>
+<text x="30" y="162" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Base</text>
+<rect x="253" y="147" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="147" width="203.72" height="15" rx="4" fill="#92b6ff"/>
+<text x="502" y="162" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">13.87</text>
+<rect x="612" y="147" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="147" width="206.50" height="15" rx="4" fill="#92b6ff"/>
+<text x="861" y="162" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">48.33</text>
+<text x="30" y="205" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">LoRA · 5,000 pairs</text>
+<rect x="253" y="190" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="190" width="217.08" height="15" rx="4" fill="#ffba79"/>
+<text x="502" y="205" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">14.78</text>
+<rect x="612" y="190" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="190" width="216.67" height="15" rx="4" fill="#ffba79"/>
+<text x="861" y="205" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">50.71</text>
+<text x="30" y="248" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Separate LoRA</text>
+<rect x="253" y="233" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="233" width="220.61" height="15" rx="4" fill="#64ded1"/>
+<text x="502" y="248" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">15.02</text>
+<rect x="612" y="233" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="233" width="217.82" height="15" rx="4" fill="#64ded1"/>
+<text x="861" y="248" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">50.98</text>
+<text x="30" y="291" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Shared LoRA</text>
+<rect x="253" y="276" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="276" width="218.40" height="15" rx="4" fill="#92b6ff"/>
+<text x="502" y="291" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">14.87</text>
+<rect x="612" y="276" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="276" width="216.80" height="15" rx="4" fill="#92b6ff"/>
+<text x="861" y="291" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">50.74</text>
+<text x="30" y="334" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Last two blocks</text>
+<rect x="253" y="319" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="319" width="203.72" height="15" rx="4" fill="#ffba79"/>
+<text x="502" y="334" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">13.87</text>
+<rect x="612" y="319" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="319" width="206.84" height="15" rx="4" fill="#ffba79"/>
+<text x="861" y="334" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">48.41</text>
+<text x="30" y="379" font-family="Arial, sans-serif" font-weight="700" fill="#8adad5" font-size="15">INTO UZBEK</text>
+<text x="253" y="379" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">BLEU   /   0–16</text>
+<text x="612" y="379" font-family="Arial, sans-serif" font-weight="400" fill="#b7cce8" font-size="14">chrF₂   /   0–55</text>
+<text x="30" y="422" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Base</text>
+<rect x="253" y="407" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="407" width="170.52" height="15" rx="4" fill="#92b6ff"/>
+<text x="502" y="422" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">11.61</text>
+<rect x="612" y="407" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="407" width="206.97" height="15" rx="4" fill="#92b6ff"/>
+<text x="861" y="422" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">48.44</text>
+<text x="30" y="465" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Separate LoRA</text>
+<rect x="253" y="450" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="450" width="190.50" height="15" rx="4" fill="#64ded1"/>
+<text x="502" y="465" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">12.97</text>
+<rect x="612" y="450" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="450" width="217.31" height="15" rx="4" fill="#64ded1"/>
+<text x="861" y="465" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">50.86</text>
+<text x="30" y="508" font-family="Arial, sans-serif" font-weight="400" fill="#f5f9ff" font-size="17">Shared LoRA</text>
+<rect x="253" y="493" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="253" y="493" width="191.67" height="15" rx="4" fill="#92b6ff"/>
+<text x="502" y="508" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">13.05</text>
+<rect x="612" y="493" width="235.00" height="15" rx="4" fill="#293e59"/>
+<rect x="612" y="493" width="216.46" height="15" rx="4" fill="#92b6ff"/>
+<text x="861" y="508" font-family="Arial, sans-serif" font-weight="700" fill="#f5f9ff" font-size="18">50.66</text>
+<text x="30" y="567" font-family="Arial, sans-serif" font-weight="400" fill="#bfcee5" font-size="15">The 5,000-pair run also used different training settings. The score difference cannot isolate the effect of sample size.</text></svg>

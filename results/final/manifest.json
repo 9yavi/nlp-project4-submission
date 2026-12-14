@@ -1,0 +1,11 @@
+{
+  "dataset_manifest": "results/02-data/frozen-devtest.json",
+  "metrics": "results/01-forward/metrics.json",
+  "reverse_metrics": "results/02-reverse/metrics.json",
+  "full_matrix": "results/02-reverse/full-matrix.json",
+  "judgments": "results/03-judging/judgments.json",
+  "calibration": "results/03-judging/calibration.json",
+  "error_analysis": "results/04-errors/README.md",
+  "report": "results/final/report.md",
+  "presentation": null
+}

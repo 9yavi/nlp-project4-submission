@@ -1,21 +1,32 @@
-# Task 03: AI Judging, Bilingual Human Calibration, and Bonuses
+[Team Wolves](../../README.md) / [Report](../../results/final/report.md) / [Evidence index](../../SUBMISSION.md)
 
-M3 delivers the complete, verified three-round blind A/B AI judging evaluation across **all 1,012 Forward (`uzn_Latn → kaz_Cyrl`) and 1,012 Reverse (`kaz_Cyrl → uzn_Latn`) FLORES+ `devtest` pairs (`6,072` genuine isolated judgments)**, independent bilingual human calibration (`reviewer_1`, 50 items per direction), M4/M5 handoff artifacts, presentation-ready figures, and offline-verified Council of Judges & Jev (TypeSafe AI) bonus modules.
+# How often did judges prefer direct translation?
 
----
+Direct won **57.60%** of decisive comparisons into Kazakh and **61.08%** into Uzbek. Each of 1,012 pairs received three judgments in each direction, giving 6,072 round-level decisions. Ties and REVIEW stay in the outcome counts.
 
-## 1. Final Evidence Status & Judge Separation
+![Distribution of final route decisions](figures/01_final_route_comparison.png)
 
-> **Strict Provenance & Separation Policy:**
-> - **Primary full held-out evaluation (`1,012 / 1,012` per direction, `6,072` judgments):** Executed via genuinely isolated fresh-session workflow agents (`isolated-workflow-agent (flash)`) on opaque blinded packets per [`protocol.md`](protocol.md). Stored in [`judgments.json`](judgments.json) and calibrated in [`calibration.json`](calibration.json).
-> - **Supplementary external API track (`gemini-3.5-flash-lite` REST API — kept strictly separate):** Controlled 10/10 Forward & 10/10 Reverse pilots ([`pilot-judgments.json`](pilot-judgments.json)) and 251/1,012 Forward API checkpoint ([`preliminary-forward-251.json`](preliminary-forward-251.json), halted on Free-Tier 500 RPD) are preserved separately and cross-compared ($\kappa = 0.922$ on 97 matched Forward decisions; $\kappa = 1.000$ on 5 matched Reverse pilot decisions).
-> - **Bonuses (honest status):** Council of Judges ([`council.json`](council.json)) and Jev / TypeSafe AI ([`jev.json`](jev.json)) are fully implemented and offline-verified (`tests/judging/`), but external multi-provider and `TYPESAFE_API_KEY` credentials are not configured; zero provider or Jev outputs have been simulated.
+## How to read a vote
+
+1. The judge compared two anonymous candidates against the source.
+2. A fresh session saw the candidates in the opposite order. We mapped the votes back to the original routes.
+3. The judge saw the reference. A change after that reveal can signal an ambiguity worth inspecting.
+
+The [six selected cases](../04-errors/judge-cases.json) show why a vote alone cannot certify a fact. On reverse item 0 the judge chose a tie in every round even though both translations changed the animal.
+
+## Scope of the evidence
+
+The full run used `isolated-workflow-agent (flash)`. The separate Gemini API pilot covered ten items per direction and a forward checkpoint covered 251 items. Their overlap with the primary decisions gave κ = 0.9223 on 97 forward cases and 1.0 on just five reverse cases. Five observations give little evidence about general agreement. Council and Jev have offline tests only.
+
+One reviewer supplied 50 labels per direction. Removing REVIEW left **37 forward** and **42 reverse** comparisons. The calibration below describes this subset only. Inter-reviewer agreement remains unknown.
+
+## Files and protocols
 
 | Deliverable | Public Artifact | Status |
 | --- | --- | --- |
 | Versioned evaluation protocol | [`protocol.md`](protocol.md) | Complete (`m3-three-round-isolated-v1`) |
 | Full 3-round blind AI judgments (Forward & Reverse) | [`judgments.json`](judgments.json) | **Complete (`1,012/1,012` Forward + `1,012/1,012` Reverse = `6,072` judgments)** |
-| Independent bilingual human calibration & Cohen's Kappa | [`calibration.json`](calibration.json) | **Complete (`50/50` Forward $\kappa = 0.775$; `50/50` Reverse $\kappa = 0.725$, `reviewer_1`)** |
+| Independent bilingual human calibration & Cohen's Kappa | [`calibration.json`](calibration.json) | [37 forward and 42 reverse comparisons](calibration.json) |
 | External Gemini 3.5 Flash-Lite API pilots (10/dir) | [`pilot-judgments.json`](pilot-judgments.json) | Complete (`60/60` API calls, \$0.0390 ref. cost) |
 | External Gemini 3.5 Flash-Lite API Forward checkpoint | [`preliminary-forward-251.json`](preliminary-forward-251.json) | Preserved separately (`251/1,012` items, `753` calls; cross-judge $\kappa = 0.922$) |
 | M4 error-analysis handoff (safe ID-only + focus cases) | [`handoff/m4-error-handoff.json`](handoff/m4-error-handoff.json) | Complete (includes Forward `0, 43, 230, 571` & Reverse `0, 23`) |
@@ -26,7 +37,7 @@ M3 delivers the complete, verified three-round blind A/B AI judging evaluation a
 
 ---
 
-## 2. Verified Final Held-Out Results (`1,012` Pairs Per Direction)
+## Outcomes on the frozen test set
 
 ### A. Per-Round & Final Decoded Distributions (Primary Policy: `conservative_default`)
 
@@ -56,6 +67,8 @@ M3 delivers the complete, verified three-round blind A/B AI judging evaluation a
 | R3 changed blind consensus | **7.11%** (`72 / 1,012`) | **7.31%** (`74 / 1,012`) |
 | Human review queue size (flagged items) | 239 (`23.6%`) | 223 (`22.0%`) |
 
+The review queue tracks flags raised at any round, including cases with a final decision. Its size can therefore exceed the final REVIEW count.
+
 ### C. Independent Bilingual Human Calibration (`reviewer_1`, 50 Items Per Direction)
 
 `TIE` is counted as a valid decision; `REVIEW` is excluded as an abstention. Inter-reviewer Kappa is not applicable (one independent bilingual reviewer `reviewer_1` per direction).
@@ -67,7 +80,7 @@ M3 delivers the complete, verified three-round blind A/B AI judging evaluation a
 
 ---
 
-## 3. Provenance, Privacy & Verification
+## Reproduce the offline checks
 
 - **Frozen manifest:** [`results/02-data/frozen-devtest.json`](../02-data/frozen-devtest.json) (LF SHA-256 `f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91`, FLORES+ `286d1e920e5ad8cf3a5bbbb5baac111d13d082de`).
 - **Private data isolation:** Source/reference texts, candidate translations, `pivot_en`, blind keys, opaque mappings, individual judgments, prompts, human worksheets, and `.env` remain strictly outside Git. Every public JSON in `results/03-judging/` is verified by `assert_no_private_leak`.
