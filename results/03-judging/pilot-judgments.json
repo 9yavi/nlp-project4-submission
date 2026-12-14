@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-13T19:20:26.262979+00:00",
+  "evidence_status": "pilot",
+  "run_mode": "pilot",
+  "prompt_version": "m3-three-round-v1",
+  "directions": {
+    "uzn_Latn → kaz_Cyrl": {
+      "schema_version": 1,
+      "created_at": "2026-12-13T19:01:25.838997+00:00",
+      "evidence_status": "pilot",
+      "run_mode": "pilot",
+      "direction": "uzn_Latn → kaz_Cyrl",
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "resolved_models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "prompt_version": "m3-three-round-v1",
+        "seed": 42,
+        "temperature": 1.0,
+        "final_label_policy": "strict_consensus",
+        "input_sha256": "c74bd4239ba08462ce9e56a5b14278b6f29ee35ed8019f08a9601a3f7a775e48",
+        "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+        "settings_sha256": "d04ee4cd84d6c06eac02efe13da2e6f6cc5d03358f5d9c382d6e79de08703440"
+      },
+      "usage_and_cost": {
+        "cost_basis": "MEASURED_FROM_API_USAGE",
+        "total_api_calls": 30,
+        "calls_with_usage": 30,
+        "measured_input_tokens": 15018,
+        "measured_output_tokens": 5634,
+        "measured_thoughts_tokens": 0,
+        "measured_total_tokens": 20652,
+        "pricing_source": "reference_table:gemini-3.5-flash-lite",
+        "pricing_per_1m_usd": {
+          "input": 0.3,
+          "output": 2.5
+        },
+        "measured_cost_usd": 0.01859,
+        "note": "Measured directly from provider usage metadata across all API calls (thoughts tokens included at output token rate)."
+      },
+      "sample": {
+        "declared_at": "2026-12-13T19:00:07.288447+00:00",
+        "sample_size": 10,
+        "selection_rule": "Deterministic seeded sample of 10/1012 IDs (seed=42) in frozen order.",
+        "sampled_ids": [
+          "18",
+          "38",
+          "166",
+          "206",
+          "601",
+          "623",
+          "653",
+          "746",
+          "992",
+          "1001"
+        ],
+        "pivot_en_available_count": 10
+      },
+      "round_decoded_counts": {
+        "round_1": {
+          "direct": 7,
+          "pivot": 1,
+          "TIE": 0,
+          "REVIEW": 2
+        },
+        "round_2": {
+          "direct": 6,
+          "pivot": 1,
+          "TIE": 1,
+          "REVIEW": 2
+        },
+        "round_3": {
+          "direct": 5,
+          "pivot": 0,
+          "TIE": 2,
+          "REVIEW": 3
+        }
+      },
+      "blind_consensus_counts": {
+        "direct": 4,
+        "pivot": 0,
+        "TIE": 0,
+        "REVIEW": 6
+      },
+      "final_label_counts": {
+        "direct": 4,
+        "pivot": 0,
+        "TIE": 0,
+        "REVIEW": 6
+      },
+      "coverage": {
+        "total_items": 10,
+        "decided_count": 4,
+        "decided_fraction": 0.4,
+        "review_count": 6,
+        "review_fraction": 0.6,
+        "tie_count": 0,
+        "tie_handling": "TIE is counted as a decision; REVIEW is counted as an abstention."
+      },
+      "position_bias": {
+        "r1_r2_consistent_count": 4,
+        "r1_r2_consistency_rate": 0.4,
+        "r1_r2_conflict_count": 6,
+        "same_slot_bias_count": 1,
+        "same_slot_bias_rate": 0.1,
+        "slot_a_bias_count": 1,
+        "slot_b_bias_count": 0
+      },
+      "conflicts_and_flags": {
+        "r3_conflict_count": 6,
+        "r3_changed_from_blind_consensus_count": 0,
+        "any_conflict_count": 6,
+        "review_vote_item_count": 4,
+        "flagged_for_human_review_count": 6,
+        "flagged_ids": [
+          "18",
+          "38",
+          "601",
+          "623",
+          "653",
+          "1001"
+        ],
+        "r1_r2_conflict_ids": [
+          "18",
+          "38",
+          "601",
+          "623",
+          "653",
+          "1001"
+        ],
+        "r3_conflict_ids": [
+          "18",
+          "38",
+          "601",
+          "623",
+          "653",
+          "1001"
+        ],
+        "review_vote_ids": [
+          "38",
+          "601",
+          "653",
+          "1001"
+        ]
+      }
+    },
+    "kaz_Cyrl → uzn_Latn": {
+      "schema_version": 1,
+      "created_at": "2026-12-13T19:20:26.262518+00:00",
+      "evidence_status": "pilot",
+      "run_mode": "pilot",
+      "direction": "kaz_Cyrl → uzn_Latn",
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "resolved_models": [
+          "gemini-3.5-flash-lite"
+        ],
+        "prompt_version": "m3-three-round-v1",
+        "seed": 42,
+        "temperature": 1.0,
+        "final_label_policy": "strict_consensus",
+        "input_sha256": "af20a898848dcf6e2295bce646482627ef6a9a18efa46e2ce4e08b4dc428d72a",
+        "manifest_sha256": "f47b560a8ecc550a0b9f96cb29a5b25431511eb2e245988eaca5054913299d91",
+        "settings_sha256": "970f41ae0a17023dea8deb3be635c9959e260b9536543a255d291e8786ea38ed"
+      },
+      "usage_and_cost": {
+        "cost_basis": "MEASURED_FROM_API_USAGE",
+        "total_api_calls": 30,
+        "calls_with_usage": 30,
+        "measured_input_tokens": 15219,
+        "measured_output_tokens": 6341,
+        "measured_thoughts_tokens": 0,
+        "measured_total_tokens": 21560,
+        "pricing_source": "reference_table:gemini-3.5-flash-lite",
+        "pricing_per_1m_usd": {
+          "input": 0.3,
+          "output": 2.5
+        },
+        "measured_cost_usd": 0.020418,
+        "note": "Measured directly from provider usage metadata across all API calls (thoughts tokens included at output token rate)."
+      },
+      "sample": {
+        "declared_at": "2026-12-13T19:17:14.001574+00:00",
+        "sample_size": 10,
+        "selection_rule": "Deterministic seeded sample of 10/1012 IDs (seed=42) in frozen order.",
+        "sampled_ids": [
+          "18",
+          "38",
+          "166",
+          "206",
+          "601",
+          "623",
+          "653",
+          "746",
+          "992",
+          "1001"
+        ],
+        "pivot_en_available_count": 10
+      },
+      "round_decoded_counts": {
+        "round_1": {
+          "direct": 6,
+          "pivot": 3,
+          "TIE": 0,
+          "REVIEW": 1
+        },
+        "round_2": {
+          "direct": 4,
+          "pivot": 4,
+          "TIE": 1,
+          "REVIEW": 1
+        },
+        "round_3": {
+          "direct": 5,
+          "pivot": 3,
+          "TIE": 1,
+          "REVIEW": 1
+        }
+      },
+      "blind_consensus_counts": {
+        "direct": 4,
+        "pivot": 3,
+        "TIE": 0,
+        "REVIEW": 3
+      },
+      "final_label_counts": {
+        "direct": 4,
+        "pivot": 3,
+        "TIE": 0,
+        "REVIEW": 3
+      },
+      "coverage": {
+        "total_items": 10,
+        "decided_count": 7,
+        "decided_fraction": 0.7,
+        "review_count": 3,
+        "review_fraction": 0.3,
+        "tie_count": 0,
+        "tie_handling": "TIE is counted as a decision; REVIEW is counted as an abstention."
+      },
+      "position_bias": {
+        "r1_r2_consistent_count": 8,
+        "r1_r2_consistency_rate": 0.8,
+        "r1_r2_conflict_count": 2,
+        "same_slot_bias_count": 1,
+        "same_slot_bias_rate": 0.1,
+        "slot_a_bias_count": 1,
+        "slot_b_bias_count": 0
+      },
+      "conflicts_and_flags": {
+        "r3_conflict_count": 2,
+        "r3_changed_from_blind_consensus_count": 0,
+        "any_conflict_count": 2,
+        "review_vote_item_count": 1,
+        "flagged_for_human_review_count": 3,
+        "flagged_ids": [
+          "18",
+          "166",
+          "653"
+        ],
+        "r1_r2_conflict_ids": [
+          "18",
+          "166"
+        ],
+        "r3_conflict_ids": [
+          "18",
+          "166"
+        ],
+        "review_vote_ids": [
+          "653"
+        ]
+      }
+    }
+  }
+}
