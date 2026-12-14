@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "annotator": "AI-assisted provisional annotation, no human review",
+  "annotated_at": "2026-12-14T04:25:00.733693+00:00",
+  "examples": [
+    {
+      "id": "uzn-to-kaz-fruit-delivery",
+      "route_graphs": {
+        "direct": {
+          "nodes": [
+            {
+              "id": "person:Ол",
+              "type": "person",
+              "value": "Ол"
+            },
+            {
+              "id": "event:transport",
+              "type": "event",
+              "value": "taking"
+            },
+            {
+              "id": "object:apples",
+              "type": "object",
+              "value": "apples"
+            },
+            {
+              "id": "quantity:three",
+              "type": "quantity",
+              "value": "3"
+            },
+            {
+              "id": "place:market",
+              "type": "place",
+              "value": "market"
+            }
+          ],
+          "edges": [
+            {
+              "subject": "event:transport",
+              "predicate": "agent",
+              "object": "person:Ол"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "theme",
+              "object": "object:apples"
+            },
+            {
+              "subject": "object:apples",
+              "predicate": "quantity",
+              "object": "quantity:three"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "destination",
+              "object": "place:market"
+            }
+          ]
+        },
+        "pivot_en": {
+          "nodes": [
+            {
+              "id": "person:ali",
+              "type": "person",
+              "value": "Ali"
+            },
+            {
+              "id": "event:transport",
+              "type": "event",
+              "value": "taking"
+            },
+            {
+              "id": "object:apples",
+              "type": "object",
+              "value": "apples"
+            },
+            {
+              "id": "quantity:three",
+              "type": "quantity",
+              "value": "3"
+            },
+            {
+              "id": "place:market",
+              "type": "place",
+              "value": "market"
+            }
+          ],
+          "edges": [
+            {
+              "subject": "event:transport",
+              "predicate": "agent",
+              "object": "person:ali"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "theme",
+              "object": "object:apples"
+            },
+            {
+              "subject": "object:apples",
+              "predicate": "quantity",
+              "object": "quantity:three"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "destination",
+              "object": "place:market"
+            }
+          ]
+        },
+        "pivot": {
+          "nodes": [
+            {
+              "id": "person:ali",
+              "type": "person",
+              "value": "Ali"
+            },
+            {
+              "id": "event:transport",
+              "type": "event",
+              "value": "taking"
+            },
+            {
+              "id": "object:apples",
+              "type": "object",
+              "value": "apples"
+            },
+            {
+              "id": "quantity:three",
+              "type": "quantity",
+              "value": "3"
+            },
+            {
+              "id": "place:market",
+              "type": "place",
+              "value": "market"
+            }
+          ],
+          "edges": [
+            {
+              "subject": "event:transport",
+              "predicate": "agent",
+              "object": "person:ali"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "theme",
+              "object": "object:apples"
+            },
+            {
+              "subject": "object:apples",
+              "predicate": "quantity",
+              "object": "quantity:three"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "destination",
+              "object": "place:market"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kaz-to-uzn-book-delivery",
+      "route_graphs": {
+        "direct": {
+          "nodes": [
+            {
+              "id": "person:Ayjon",
+              "type": "person",
+              "value": "Ayjon"
+            },
+            {
+              "id": "event:transport",
+              "type": "event",
+              "value": "taking"
+            },
+            {
+              "id": "object:books",
+              "type": "object",
+              "value": "books"
+            },
+            {
+              "id": "quantity:two",
+              "type": "quantity",
+              "value": "2"
+            },
+            {
+              "id": "place:school",
+              "type": "place",
+              "value": "school"
+            }
+          ],
+          "edges": [
+            {
+              "subject": "event:transport",
+              "predicate": "agent",
+              "object": "person:Ayjon"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "theme",
+              "object": "object:books"
+            },
+            {
+              "subject": "object:books",
+              "predicate": "quantity",
+              "object": "quantity:two"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "destination",
+              "object": "place:school"
+            }
+          ]
+        },
+        "pivot_en": {
+          "nodes": [
+            {
+              "id": "person:Ajhan",
+              "type": "person",
+              "value": "Ajhan"
+            },
+            {
+              "id": "event:transport",
+              "type": "event",
+              "value": "taking"
+            },
+            {
+              "id": "object:books",
+              "type": "object",
+              "value": "books"
+            },
+            {
+              "id": "quantity:two",
+              "type": "quantity",
+              "value": "2"
+            },
+            {
+              "id": "place:school",
+              "type": "place",
+              "value": "school"
+            }
+          ],
+          "edges": [
+            {
+              "subject": "event:transport",
+              "predicate": "agent",
+              "object": "person:Ajhan"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "theme",
+              "object": "object:books"
+            },
+            {
+              "subject": "object:books",
+              "predicate": "quantity",
+              "object": "quantity:two"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "destination",
+              "object": "place:school"
+            }
+          ]
+        },
+        "pivot": {
+          "nodes": [
+            {
+              "id": "person:Ajhan",
+              "type": "person",
+              "value": "Ajhan"
+            },
+            {
+              "id": "event:transport",
+              "type": "event",
+              "value": "taking"
+            },
+            {
+              "id": "object:books",
+              "type": "object",
+              "value": "books"
+            },
+            {
+              "id": "quantity:two",
+              "type": "quantity",
+              "value": "2"
+            },
+            {
+              "id": "place:school",
+              "type": "place",
+              "value": "school"
+            }
+          ],
+          "edges": [
+            {
+              "subject": "event:transport",
+              "predicate": "agent",
+              "object": "person:Ajhan"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "theme",
+              "object": "object:books"
+            },
+            {
+              "subject": "object:books",
+              "predicate": "quantity",
+              "object": "quantity:two"
+            },
+            {
+              "subject": "event:transport",
+              "predicate": "destination",
+              "object": "place:school"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
