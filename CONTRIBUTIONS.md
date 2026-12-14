@@ -1,6 +1,6 @@
 # Team Wolves contributions
 
-See the [individual records](contributions/) for scope and authorship. The table links merged work to the original authors. Pending entries describe responsibilities. They do not establish whether someone has work in progress outside this repository.
+See the [individual records](contributions/) for scope and authorship. Pull requests link to merged work. The presentation row distinguishes the assigned role from final integration.
 
 | Area | Contributor | Merged work | Evidence |
 | --- | --- | --- | --- |
@@ -13,4 +13,4 @@ See the [individual records](contributions/) for scope and authorship. The table
 | M3 · Judging and calibration | omarelgamal-web | [PR #9](https://github.com/9yavi/nlp-project4-submission/pull/9) | [Judgments and calibration](results/03-judging/README.md) |
 | M4 · Error analysis | AdhamK1 | [PR #6](https://github.com/9yavi/nlp-project4-submission/pull/6) and [PR #8](https://github.com/9yavi/nlp-project4-submission/pull/8) | [Case traces and graph design](results/04-errors/README.md) |
 | Integration · M3 and M4 | 9yavi | [PR #10](https://github.com/9yavi/nlp-project4-submission/pull/10) | [Judge matches](results/04-errors/judge-cases.json) and [NLLB graph run](results/04-errors/prospective/README.md) |
-| M5 · Presentation | amralsayed2005 | Pending | PowerPoint and speaker script |
+| M5 · Presentation | amralsayed2005 (assigned), 9yavi (integration) | [Presentation package](presentation/README.md) | [PowerPoint](presentation/Wolves.pptx) and [timed script](presentation/SPEAKER_SCRIPT.md) |

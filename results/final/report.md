@@ -1,7 +1,7 @@
 # When does an English pivot help Northern Uzbek ↔ Kazakh translation?
 
 **Team Wolves · COE025 · Project 4**
-[Repository overview](../../README.md) · [Evidence index](../../SUBMISSION.md) · [Protocol](../../docs/experiment-protocol.md)
+[Slides](../../presentation/Wolves.pdf) · [Repository overview](../../README.md) · [Evidence index](../../SUBMISSION.md) · [Protocol](../../docs/experiment-protocol.md)
 
 ## Main finding
 

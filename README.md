@@ -5,7 +5,7 @@
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-23548c)](requirements.txt)
 [![FLORES+](https://img.shields.io/badge/FLORES%2B-1%2C012_pairs-14786f)](results/02-data/frozen-devtest.json)
 
-[Read the report](results/final/report.md) · [Verify results](SUBMISSION.md) · [Contributors](CONTRIBUTIONS.md)
+[Slides](presentation/Wolves.pdf) · [PowerPoint](presentation/Wolves.pptx) · [Presentation guide](presentation/README.md) · [Report](results/final/report.md) · [Verify results](SUBMISSION.md) · [Contributors](CONTRIBUTIONS.md)
 
 **Should a translation pass through English?** Direct NLLB scored higher on BLEU and chrF₂ in both directions. With Hy-MT3 translating Kazakh into Uzbek, English raised chrF₂ from **34.07 to 47.04**. The best route depends on the model and direction.
 
@@ -70,11 +70,11 @@ Separate LoRA raised forward BLEU by **1.15** over the original checkpoint. Into
 ## Check the evidence locally
 
 ```sh
-python3 scripts/verify_submission.py
+python3 scripts/verify_submission.py --final
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-The first check verifies the starter files. The [final check](SUBMISSION.md) remains open until the presentation is attached. The tests cover the implementation. Reproducing the translations requires authorized FLORES+ access and the pinned models.
+The [final check](SUBMISSION.md) verifies the starter files and required evidence paths, including the report and slides. The tests cover the implementation. Reproducing the translations requires authorized FLORES+ access and the pinned models.
 
 <details>
 <summary>Environment, sample run and full evaluation</summary>
