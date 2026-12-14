@@ -1,0 +1,69 @@
+{
+  "source": "9yavi/nlp-project4-submission@a406d45b20e824c05e619ea99e5b7c0145e64b90:results/03-judging/handoff/m4-error-handoff.json",
+  "directions": {
+    "uzn_Latn → kaz_Cyrl": [
+      {
+        "id": "0",
+        "votes": {
+          "round_1": "TIE",
+          "round_2": "pivot",
+          "round_3": "TIE"
+        },
+        "final": "REVIEW",
+        "flagged": true
+      },
+      {
+        "id": "43",
+        "votes": {
+          "round_1": "direct",
+          "round_2": "direct",
+          "round_3": "direct"
+        },
+        "final": "direct",
+        "flagged": false
+      },
+      {
+        "id": "230",
+        "votes": {
+          "round_1": "direct",
+          "round_2": "TIE",
+          "round_3": "TIE"
+        },
+        "final": "REVIEW",
+        "flagged": true
+      },
+      {
+        "id": "571",
+        "votes": {
+          "round_1": "direct",
+          "round_2": "direct",
+          "round_3": "direct"
+        },
+        "final": "direct",
+        "flagged": false
+      }
+    ],
+    "kaz_Cyrl → uzn_Latn": [
+      {
+        "id": "0",
+        "votes": {
+          "round_1": "TIE",
+          "round_2": "TIE",
+          "round_3": "TIE"
+        },
+        "final": "TIE",
+        "flagged": false
+      },
+      {
+        "id": "23",
+        "votes": {
+          "round_1": "pivot",
+          "round_2": "pivot",
+          "round_3": "pivot"
+        },
+        "final": "pivot",
+        "flagged": false
+      }
+    ]
+  }
+}

@@ -27,5 +27,5 @@
   },
   "analysis": "results/04-errors/reverse/analysis.json",
   "cases": "results/04-errors/reverse/cases.jsonl",
-  "review_status": "Bilingual review and M3 reconciliation pending."
+  "review_status": "M3 votes matched for both cases. Independent bilingual review pending."
 }

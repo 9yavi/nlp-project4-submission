@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-14T04:25:00.807622+00:00",
+  "annotator": "AI-assisted provisional annotation, no human review",
+  "examples": [
+    {
+      "id": "uzn-to-kaz-fruit-delivery",
+      "direction": "uzn_Latn → kaz_Cyrl",
+      "routes": {
+        "direct": {
+          "source_relations": 4,
+          "candidate_relations": 4,
+          "preserved_relations": 3,
+          "preservation_rate": 0.75,
+          "omitted_relations": [
+            [
+              "event:transport",
+              "agent",
+              "person:ali"
+            ]
+          ],
+          "additional_relations": [
+            [
+              "event:transport",
+              "agent",
+              "person:Ол"
+            ]
+          ],
+          "role_reversals": []
+        },
+        "pivot_en": {
+          "source_relations": 4,
+          "candidate_relations": 4,
+          "preserved_relations": 4,
+          "preservation_rate": 1.0,
+          "omitted_relations": [],
+          "additional_relations": [],
+          "role_reversals": []
+        },
+        "pivot": {
+          "source_relations": 4,
+          "candidate_relations": 4,
+          "preserved_relations": 4,
+          "preservation_rate": 1.0,
+          "omitted_relations": [],
+          "additional_relations": [],
+          "role_reversals": []
+        }
+      }
+    },
+    {
+      "id": "kaz-to-uzn-book-delivery",
+      "direction": "kaz_Cyrl → uzn_Latn",
+      "routes": {
+        "direct": {
+          "source_relations": 4,
+          "candidate_relations": 4,
+          "preserved_relations": 3,
+          "preservation_rate": 0.75,
+          "omitted_relations": [
+            [
+              "event:transport",
+              "agent",
+              "person:aizhan"
+            ]
+          ],
+          "additional_relations": [
+            [
+              "event:transport",
+              "agent",
+              "person:Ayjon"
+            ]
+          ],
+          "role_reversals": []
+        },
+        "pivot_en": {
+          "source_relations": 4,
+          "candidate_relations": 4,
+          "preserved_relations": 3,
+          "preservation_rate": 0.75,
+          "omitted_relations": [
+            [
+              "event:transport",
+              "agent",
+              "person:aizhan"
+            ]
+          ],
+          "additional_relations": [
+            [
+              "event:transport",
+              "agent",
+              "person:Ajhan"
+            ]
+          ],
+          "role_reversals": []
+        },
+        "pivot": {
+          "source_relations": 4,
+          "candidate_relations": 4,
+          "preserved_relations": 3,
+          "preservation_rate": 0.75,
+          "omitted_relations": [
+            [
+              "event:transport",
+              "agent",
+              "person:aizhan"
+            ]
+          ],
+          "additional_relations": [
+            [
+              "event:transport",
+              "agent",
+              "person:Ajhan"
+            ]
+          ],
+          "role_reversals": []
+        }
+      }
+    }
+  ],
+  "limitations": "Exact directed-edge scoring measures consistency of explicit graph annotations, not translation quality. It is not language-aware; changed nodes and relation equivalences require human annotation.",
+  "examples_sha256": "bfd9f43dcc7163e8b6b6b45058a470e17a45cb2885c847920bb26bb5d24d3440",
+  "annotations_sha256": "44d9b78a4696cb0a063bf73d804e07fb90cf744e4e442d59eff4b4f5a76307fb",
+  "translation_output_sha256": "9bad4cccc3427ef2a7ec025a546d88ac2a95d8be8f85b7f971da29b5a80c461b",
+  "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d"
+}

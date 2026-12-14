@@ -1,0 +1,30 @@
+{
+  "started_at": "2026-12-14T04:24:11.599557+00:00",
+  "finished_at": "2026-12-14T04:24:22.510045+00:00",
+  "evidence_status": "genuine_model_inference",
+  "model": "facebook/nllb-200-distilled-600M",
+  "model_revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+  "local_checkpoint_weights_sha256": "c266c2cfd19758b6d09c1fc31ecdf1e485509035f6b51dfe84f1ada83eefcc42",
+  "seed": 42,
+  "num_beams": 4,
+  "max_new_tokens": 128,
+  "do_sample": false,
+  "precision": "float32",
+  "batch_size": 1,
+  "torch_version": "2.15.0",
+  "device": "cpu",
+  "model_load_seconds": 5.9721,
+  "generation_seconds": 4.8748,
+  "examples_sha256": "bfd9f43dcc7163e8b6b6b45058a470e17a45cb2885c847920bb26bb5d24d3440",
+  "example_count": 2,
+  "ids": [
+    "uzn-to-kaz-fruit-delivery",
+    "kaz-to-uzn-book-delivery"
+  ],
+  "directions": [
+    "kaz_Cyrl → uzn_Latn",
+    "uzn_Latn → kaz_Cyrl"
+  ],
+  "fact_graph_annotation_status": "pending_human_annotation",
+  "output_sha256": "9bad4cccc3427ef2a7ec025a546d88ac2a95d8be8f85b7f971da29b5a80c461b"
+}
